@@ -1,4 +1,4 @@
-# Nova-Canon report (2026-11-28 18:55 UTC)
+# Nova-Canon report (2026-11-29 19:13 UTC)
 
 Status: PASS
 
@@ -14,7 +14,7 @@ Status: PASS
 |---|---|---|
 | https://nextxus.tech/ | ERR | error: <urlopen error [SSL: SSLV3_ALERT_HANDSHAKE_FAILURE] ssl/tls  |
 | https://nextxus.studio/ | 200 | none |
-| https://nextxus.org/ | 200 | none |
+| https://nextxus.org/ | ERR | error: <urlopen error [SSL: SSLV3_ALERT_HANDSHAKE_FAILURE] ssl/tls  |
 | https://nextxus.space/ | 200 | none |
 | https://nextxus.help/ | 200 | none |
 | https://next-xus.com/ | 200 | none |
