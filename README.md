@@ -47,7 +47,17 @@ Nothing is merged to a live site without Roger's word, and that is the current r
 | `05-wiring` | How the sites connect to the brain |
 | `framework/` | The operations manual and the standards |
 | `LATTICE/reports/` | Live reports written by robots: health, seal check, cost |
-| `.github/workflows/` | The robots themselves: the health check, the seal check, the command hub |
+| `.github/workflows/` | The robots themselves: the health check, the seal check, the command hub, and the recoalescence core-block check |
+| `scripts/` | Recoalescence core-block check and the fragment list |
+
+## Recoalescence core-block check
+
+Roger approved (2026-11-28) an automatic check that reports when the recoalescence minimal core block is missing from a fragment. He has not yet defined or approved the wording of that block. This check does not create or distribute it, and it does not change any other repository or any sealed file.
+
+- **What it looks for:** a file named `FEDERATION-CORE.md` at the root of each listed GitHub fragment, containing the marker line `FEDERATION-CORE-BLOCK v1`. Once that file exists in this repository and contains the marker, the check also requires a matching SHA-256.
+- **How to run it:** `python3 scripts/check-core-block.py` (Python 3 standard library only, no extra packages). Or, in the Actions tab, "Recoalescence core-block check" (weekly on Mondays, or run by hand).
+- **Fragment list:** [`scripts/recoalescence-fragments.json`](scripts/recoalescence-fragments.json).
+- **Until the core is defined:** the check prints `core block not yet defined by Roger` and the missing list, and does not fail the job. Private repositories are reported as inaccessible, because the default Actions token cannot read them.
 
 ## Honest limits
 
