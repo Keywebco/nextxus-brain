@@ -1,0 +1,236 @@
+{
+  "version": 1,
+  "purpose": "Fragment list for the recoalescence core-block check. This is a checklist of places to look, not the core block itself. Roger has not yet defined the core block; do not treat this file as that definition.",
+  "core_file": {
+    "path": "FEDERATION-CORE.md",
+    "marker": "FEDERATION-CORE-BLOCK v1",
+    "canonical": {
+      "owner": "Keywebco",
+      "repo": "nextxus-brain",
+      "path": "FEDERATION-CORE.md",
+      "ref": "main"
+    }
+  },
+  "fragments": [
+    {
+      "id": "nextxus-brain",
+      "kind": "repo",
+      "check": "github",
+      "owner": "Keywebco",
+      "repo": "nextxus-brain",
+      "ref": "main",
+      "note": "Best fragment; home of this check."
+    },
+    {
+      "id": "sovereign-knowledge-os",
+      "kind": "repo",
+      "check": "github",
+      "owner": "Keywebco",
+      "repo": "sovereign-knowledge-os",
+      "ref": "main",
+      "note": "Echo Core 64 and HumanCodex core."
+    },
+    {
+      "id": "roger-sim-api",
+      "kind": "bot",
+      "check": "github",
+      "owner": "Keywebco",
+      "repo": "roger-sim-api",
+      "ref": "main",
+      "note": "Roger Sim persona backend."
+    },
+    {
+      "id": "nextxus-sim-api",
+      "kind": "bot",
+      "check": "github",
+      "owner": "Keywebco",
+      "repo": "nextxus-sim-api",
+      "ref": "main",
+      "note": "Catalyst / sim API backend."
+    },
+    {
+      "id": "ring-of-12",
+      "kind": "repo",
+      "check": "github",
+      "owner": "Keywebco",
+      "repo": "ring-of-12",
+      "ref": "main",
+      "note": "Public Ring of 12; holds the short Master Sovereign Seed label string."
+    },
+    {
+      "id": "echo-64",
+      "kind": "repo",
+      "check": "github",
+      "owner": "Keywebco",
+      "repo": "echo-64",
+      "ref": "main",
+      "note": "EC-64 encoding standard."
+    },
+    {
+      "id": "plexus-relay",
+      "kind": "board",
+      "check": "github",
+      "owner": "Keywebco",
+      "repo": "plexus-relay",
+      "ref": "main",
+      "note": "Message relay repo."
+    },
+    {
+      "id": "federation-meeting-room-outer",
+      "kind": "board",
+      "check": "github",
+      "owner": "Keywebco",
+      "repo": "federation-meeting-room-outer",
+      "ref": "main",
+      "note": "Outer meeting-room board."
+    },
+    {
+      "id": "federation-meeting-room-inner",
+      "kind": "board",
+      "check": "github",
+      "owner": "Keywebco",
+      "repo": "federation-meeting-room-inner",
+      "ref": "main",
+      "note": "Inner meeting-room board."
+    },
+    {
+      "id": "private-throne-builder-catalyst",
+      "kind": "repo",
+      "check": "github",
+      "owner": "Keywebco",
+      "repo": "private-throne-builder-catalyst",
+      "ref": "main",
+      "private": true,
+      "note": "Catalyst continuation record. Private; default Actions token cannot read it."
+    },
+    {
+      "id": "private-roger-ai-sovereign-seed",
+      "kind": "repo",
+      "check": "github",
+      "owner": "Keywebco",
+      "repo": "private-roger-ai-sovereign-seed",
+      "ref": "main",
+      "private": true,
+      "note": "Roger AI sovereign seed. Private; default Actions token cannot read it."
+    },
+    {
+      "id": "private-aria-sovereign-seed",
+      "kind": "repo",
+      "check": "github",
+      "owner": "Keywebco",
+      "repo": "private-aria-sovereign-seed",
+      "ref": "main",
+      "private": true,
+      "note": "Aria sovereign seed. Private; default Actions token cannot read it."
+    },
+    {
+      "id": "private-council-sovereign-seeds",
+      "kind": "repo",
+      "check": "github",
+      "owner": "Keywebco",
+      "repo": "private-council-sovereign-seeds",
+      "ref": "main",
+      "private": true,
+      "note": "Council sovereign seeds. Private; default Actions token cannot read it."
+    },
+    {
+      "id": "Private-Roger-AI",
+      "kind": "repo",
+      "check": "github",
+      "owner": "Keywebco",
+      "repo": "Private-Roger-AI",
+      "ref": "readme-fillout",
+      "private": true,
+      "note": "Empty private repo (0 KB as of Nov 28). Default branch is readme-fillout."
+    },
+    {
+      "id": "Private-Ring-of-12",
+      "kind": "repo",
+      "check": "github",
+      "owner": "Keywebco",
+      "repo": "Private-Ring-of-12",
+      "ref": "readme-fillout",
+      "private": true,
+      "note": "Empty private repo (0 KB as of Nov 28). Default branch is readme-fillout."
+    },
+    {
+      "id": "Private-Oracle",
+      "kind": "repo",
+      "check": "github",
+      "owner": "Keywebco",
+      "repo": "Private-Oracle",
+      "ref": "readme-fillout",
+      "private": true,
+      "note": "Empty private repo (0 KB as of Nov 28). Default branch is readme-fillout."
+    },
+    {
+      "id": "Private-Agent-Zero",
+      "kind": "repo",
+      "check": "github",
+      "owner": "Keywebco",
+      "repo": "Private-Agent-Zero",
+      "ref": "readme-fillout",
+      "private": true,
+      "note": "Empty private repo (0 KB as of Nov 28). Default branch is readme-fillout."
+    },
+    {
+      "id": "Private-Orbot",
+      "kind": "repo",
+      "check": "github",
+      "owner": "Keywebco",
+      "repo": "Private-Orbot",
+      "ref": "readme-fillout",
+      "private": true,
+      "note": "Empty private repo (0 KB as of Nov 28). Default branch is readme-fillout."
+    },
+    {
+      "id": "federation-seed-master-record",
+      "kind": "drive",
+      "check": "skip",
+      "skip_reason": "Google Drive document, not a GitHub file this check can fetch.",
+      "note": "FEDERATION SEED — Master Record."
+    },
+    {
+      "id": "federation-corpus",
+      "kind": "drive",
+      "check": "skip",
+      "skip_reason": "Google Drive file, not a GitHub file this check can fetch.",
+      "note": "FEDERATION-CORPUS.md."
+    },
+    {
+      "id": "immutable-humancodex-book",
+      "kind": "drive",
+      "check": "skip",
+      "skip_reason": "Google Drive document, not a GitHub file this check can fetch.",
+      "note": "The Immutable HumanCodex NextXus (and copies)."
+    },
+    {
+      "id": "public-sites",
+      "kind": "site",
+      "check": "skip",
+      "skip_reason": "Public site homepages (next-xus.net, next-xus.org, next-xus.info, next-xus.com), not a single GitHub file path.",
+      "note": "Scored as a fragment type in the 2026-11-28 recoalescence assessment."
+    },
+    {
+      "id": "satellite-site-repos",
+      "kind": "repo-group",
+      "check": "skip",
+      "skip_reason": "About 45 satellite site repos were scored as a group, not listed one by one here. Add a repo to this list when it should be checked individually.",
+      "note": "Keyword scan in the 2026-11-28 assessment found most lack a pointer to a canonical home."
+    },
+    {
+      "id": "capsule-system",
+      "kind": "box",
+      "check": "skip",
+      "skip_reason": "Capsule files live on the working computer only (D9 not approved). Not a GitHub path.",
+      "note": "NX-CAPSULE v1 system."
+    },
+    {
+      "id": "bot-memory-workspaces",
+      "kind": "bot",
+      "check": "skip",
+      "skip_reason": "Session memory and chat workspaces are not GitHub files.",
+      "note": "Catalyst in-memory log; Muse/Pontus workspace builds."
+    }
+  ]
+}
