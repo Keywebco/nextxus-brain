@@ -209,7 +209,7 @@
   "tries": 2,
   "wait": 20,
   "must": [
-   "nx-commons-bar"
+   "federation-ui/chrome.js"
   ]
  },
  {
@@ -386,14 +386,6 @@
  {
   "name": "Legacy hosted site: nextxus.org",
   "url": "https://nextxus.org/",
-  "kind": "watch only",
-  "timeout": 60,
-  "tries": 2,
-  "wait": 20
- },
- {
-  "name": "Legacy hosted site: nextxus.tech",
-  "url": "https://nextxus.tech/",
   "kind": "watch only",
   "timeout": 60,
   "tries": 2,
