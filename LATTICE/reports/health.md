@@ -1,6 +1,6 @@
 # Federation health report
 
-Checked: 2026-12-04 01:16 UTC
+Checked: 2026-12-04 13:56 UTC
 
 38 of 42 checks passed.
 
@@ -15,48 +15,48 @@ Checked: 2026-12-04 01:16 UTC
 
 | Check | Kind | Result | Seconds |
 |---|---|---|---|
-| Commons front door | site | OK | 0.3 |
+| Commons front door | site | OK | 0.2 |
 | Living Library | site | OK | 0.1 |
 | Library data (volume 1) | site | OK | 0.1 |
-| Core page | site | OK | 0.3 |
-| Command page | site | OK | 0.1 |
-| Portal | site | OK | 0.2 |
-| Agent Zero | site | OK | 0.2 |
-| Research hub | site | OK | 0.1 |
-| Recycler | site | OK | 0.2 |
-| Archives | site | OK | 0.1 |
+| Core page | site | OK | 0.1 |
+| Command page | site | OK | 0.3 |
+| Portal | site | OK | 0.1 |
+| Agent Zero | site | OK | 1.2 |
+| Research hub | site | OK | 0.7 |
+| Recycler | site | OK | 0.1 |
+| Archives | site | OK | 0.3 |
 | Senate | site | OK | 0.2 |
-| Chat | site | OK | 0.2 |
-| Tools | site | OK | 0.1 |
+| Chat | site | OK | 0.3 |
+| Tools | site | OK | 0.2 |
 | Blog | site | OK | 0.1 |
-| Process | site | OK | 0.1 |
+| Process | site | OK | 0.2 |
 | YAML | site | OK | 0.1 |
 | Music | site | PROBLEM | 0.1 |
-| Build website | site | OK | 0.1 |
+| Build website | site | OK | 0.2 |
 | Build Sim | site | OK | 0.1 |
 | Build Nova | site | OK | 0.2 |
 | Course hub | site | OK | 0.2 |
 | Roger Keyserling | site | OK | 0.1 |
-| Sovereign tools | site | OK | 0.2 |
-| God's Eye | site | OK | 0.1 |
-| Shared Mind (Sim) | site | OK | 0.1 |
-| Ask and council server | server | OK | 0.2 |
-| Command page server (the lock must answer 401 with no key) | server | OK | 0.2 |
-| Sim server | server | OK | 12.5 |
+| Sovereign tools | site | OK | 0.3 |
+| God's Eye | site | OK | 0.2 |
+| Shared Mind (Sim) | site | OK | 0.3 |
+| Ask and council server | server | OK | 0.3 |
+| Command page server (the lock must answer 401 with no key) | server | OK | 0.1 |
+| Sim server | server | OK | 13.2 |
 | Roger Sim server | server | OK | 0.2 |
 | Relay server | server | OK | 0.2 |
-| Gatekeeper | server | OK | 0.2 |
-| Gumroad: Support the Living Library | money | OK | 0.3 |
-| Gumroad: Scholar's Ledger | money | OK | 0.3 |
+| Gatekeeper | server | OK | 0.4 |
+| Gumroad: Support the Living Library | money | OK | 0.4 |
+| Gumroad: Scholar's Ledger | money | OK | 0.2 |
 | Gumroad: Ascendence | money | OK | 0.1 |
 | Gumroad: Gravity of Us | money | OK | 0.1 |
 | Gumroad: Sovereign Token | money | OK | 0.2 |
 | Legacy hosted site: nextxus.org | watch only | PROBLEM | 0.1 |
 | Legacy hosted site: nextxus.tech | watch only | PROBLEM | 0.1 |
-| Legacy hosted site: nextxus.space | watch only | OK | 0.7 |
-| Legacy hosted site: nextxus.studio | watch only | PROBLEM | 0.0 |
-| Legacy hosted site: nextxus.help | watch only | OK | 0.7 |
-| Legacy hosted site: next-xus.com | watch only | OK | 0.8 |
+| Legacy hosted site: nextxus.space | watch only | OK | 0.6 |
+| Legacy hosted site: nextxus.studio | watch only | PROBLEM | 0.1 |
+| Legacy hosted site: nextxus.help | watch only | OK | 0.5 |
+| Legacy hosted site: next-xus.com | watch only | OK | 0.6 |
 
 **What the kinds mean:** *site* is a web page that must answer and hold the words it should; *server* is a program that must answer (the command page's lock must answer 401 with no key); *money* is a Gumroad listing that must still be live; *watch only* is a site we monitor but never edit.
 
