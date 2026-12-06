@@ -37,8 +37,8 @@ STALE = {
   'retired .one': r'nextxus\.one\b',
   'retired .rip': r'nextxus\.rip\b',
 }
-SITES = ['https://nextxus.tech/','https://nextxus.studio/','https://nextxus.org/',
-         'https://nextxus.space/','https://nextxus.help/','https://next-xus.com/','https://keywebco.github.io/']
+SITES = ['https://next-xus.net/nextxus-tech-sovereign/','https://next-xus.net/nextxus-studio-sovereign/','https://next-xus.net/nextxus-org-sovereign/',
+         'https://next-xus.net/nextxus-space-sovereign/','https://next-xus.net/nextxus-help-sovereign/','https://next-xus.net/next-xus-com-sovereign/','https://next-xus.net/']
 scan = []
 for u in SITES:
     try:

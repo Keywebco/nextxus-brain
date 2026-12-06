@@ -2,7 +2,7 @@
 procedures:
   - id: PROC-001
     title: Senate deliberation
-    source: https://keywebco.github.io/nextxus-senate/
+    source: https://next-xus.net/nextxus-senate/
     status: DOCUMENTED_PUBLIC
     steps:
       - 'A matter is raised with the facts attached.'
