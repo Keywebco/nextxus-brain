@@ -23,7 +23,6 @@ permissions:
   issues: write
   statuses: write
   pages: write
-  models: read
 
 concurrency:
   group: federation-advisor-${{ github.event.pull_request.number || inputs.pr_number || 'sweep' }}
