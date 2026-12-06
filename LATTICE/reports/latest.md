@@ -1,4 +1,4 @@
-# Nova-Canon report (2026-12-05 19:14 UTC)
+# Nova-Canon report (2026-12-06 19:15 UTC)
 
 Status: PASS
 
@@ -12,12 +12,12 @@ Status: PASS
 ## Live homepage scan (read-only; homepages only, not whole sites)
 | Site | HTTP | Stale patterns found |
 |---|---|---|
-| https://nextxus.tech/ | ERR | error: <urlopen error [SSL: SSLV3_ALERT_HANDSHAKE_FAILURE] ssl/tls  |
-| https://nextxus.studio/ | ERR | error: <urlopen error [SSL: SSLV3_ALERT_HANDSHAKE_FAILURE] ssl/tls  |
-| https://nextxus.org/ | ERR | error: <urlopen error [SSL: SSLV3_ALERT_HANDSHAKE_FAILURE] ssl/tls  |
-| https://nextxus.space/ | 200 | none |
-| https://nextxus.help/ | 200 | none |
-| https://next-xus.com/ | 200 | none |
-| https://keywebco.github.io/ | 200 | none |
+| https://next-xus.net/nextxus-tech-sovereign/ | 200 | none |
+| https://next-xus.net/nextxus-studio-sovereign/ | 200 | none |
+| https://next-xus.net/nextxus-org-sovereign/ | 200 | none |
+| https://next-xus.net/nextxus-space-sovereign/ | 200 | none |
+| https://next-xus.net/nextxus-help-sovereign/ | 200 | none |
+| https://next-xus.net/next-xus-com-sovereign/ | 200 | none |
+| https://next-xus.net/ | 200 | none |
 
 Nova-Canon reports only. It never edits canon or live sites. Findings go to Roger.
