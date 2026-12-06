@@ -52,5 +52,8 @@
       15,
       16
     ]
-  }
+  },
+  "central_repos": [
+    "Keywebco/nextxus-blog"
+  ]
 }

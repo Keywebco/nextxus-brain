@@ -1,0 +1,55 @@
+name: Federation advisor (central sweep)
+
+# Safety net for the builder/advisor loop: every 30 minutes, review open PRs
+# in the repos listed in federation-review/config.json (central_repos) that
+# have not been reviewed at their current head. Uses this repo's MiMo key and
+# build token, plus the Federation Gatekeeper for Gemini and DeepSeek.
+# PRs touched in the last 10 minutes are left to the repo's own advisor run.
+
+on:
+  schedule:
+    - cron: '7,37 * * * *'
+  workflow_dispatch:
+    inputs:
+      repo:
+        description: 'Repo (blank = all central repos), e.g. Keywebco/nextxus-blog'
+        required: false
+        default: ''
+      pr:
+        description: 'PR number (needs repo)'
+        required: false
+        default: ''
+
+permissions:
+  contents: read
+
+concurrency:
+  group: federation-advisor-central
+  cancel-in-progress: false
+
+jobs:
+  sweep:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: federation-review
+      - name: Review
+        env:
+          GH_TOKEN: ${{ secrets.BUILD_GITHUB_TOKEN }}
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          DEEPSEEK_API_KEY: ${{ secrets.DEEPSEEK_API_KEY }}
+          MIMO_API_KEY: ${{ secrets.MIMO_API_KEY }}
+          IN_REPO: ${{ inputs.repo }}
+          IN_PR: ${{ inputs.pr }}
+        run: |
+          if [ -n "$IN_REPO" ] && [ -n "$IN_PR" ]; then
+            python3 federation-review/advisor.py --repo "$IN_REPO" --pr "$IN_PR"; exit $?
+          fi
+          repos="$IN_REPO"
+          [ -z "$repos" ] && repos=$(python3 -c "import json;print(' '.join(json.load(open('federation-review/config.json'))['central_repos']))")
+          for r in $repos; do
+            echo "== $r"
+            python3 federation-review/advisor.py --repo "$r" --sweep --min-age-min 10
+          done

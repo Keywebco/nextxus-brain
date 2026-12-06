@@ -9,7 +9,7 @@ Approved by Roger Keyserling on 2026-12-06 (10:42 to 10:44 AM CT). Built the sam
 ## Roles
 
 - **Builder.** The AI doing the work. It suggests: it opens a pull request (PR) and never merges its own work. It names its model on the PR with a `builder:<model>` label or a `Builder-Model: <model>` line (for example `builder:mimo`, `builder:deepseek`, `builder:grok-bot`, `builder:pontus`).
-- **Advisor.** A different AI from a different model family (a "slightly different database"). It reads the PR diff and description, checks the Federation rules, and replies **AGREE** or **CHANGES** with reasons. Default order: Gemini, then DeepSeek, then MiMo, always skipping the builder's own family. DeepSeek also runs free through GitHub Models, so every repo has an advisor with no keys to add.
+- **Advisor.** A different AI from a different model family (a "slightly different database"). It reads the PR diff and description, checks the Federation rules, and replies **AGREE** or **CHANGES** with reasons. Default order: Gemini, then DeepSeek, then MiMo, always skipping the builder's own family. Each model is called directly when a repo has its key as a secret, otherwise through the live Federation Gatekeeper (`POST /ask` with one pinned provider and no fallback), so every repo has an advisor with no keys to add.
 - **Senate.** Every week the Senate reviews evolution in action: every change the loop merged, every evolution rewrite, and every item still waiting on Roger. At least two different models each speak for a Senate seat's role (from `02-senate/roster.yaml`) and say whether everything is in order.
 - **Roger (the Architect).** Pulled in only when the two AIs disagree twice, or when something costs money, touches sealed files, or deploys a paid service.
 - **Every AI has a role.** Any AI inside or outside the Federation (Grok bots, Pontus, Muse, Catalyst, the staff bots, Federation Minds, outside models) can be a builder on one job and the advisor on another. The only rule is that the builder and the advisor for the same job are never the same model family.
@@ -17,7 +17,7 @@ Approved by Roger Keyserling on 2026-12-06 (10:42 to 10:44 AM CT). Built the sam
 ## The loop
 
 1. The builder opens a PR (it suggests).
-2. The advisor workflow runs automatically on that PR (and on a sweep every 30 minutes for PRs that bots open). It reviews only through the GitHub API; it never runs PR code. It uses `pull_request_target`, so a PR cannot change its own reviewer.
+2. The advisor workflow runs automatically on that PR, or when a bot builder (such as the daily blog writer) dispatches it. A central sweep in nextxus-brain also checks every 30 minutes for anything missed. It reviews only through the GitHub API; it never runs PR code. It uses `pull_request_target`, so a PR cannot change its own reviewer.
 3. The advisor posts its verdict as a PR comment and a `federation-advisor` commit status.
 4. **AGREE** → the PR is squash-merged automatically (no force pushes). Sites built from the branch are rebuilt.
 5. **CHANGES** → label `advisor:changes`. The builder gets one revision: it pushes a new commit, and the advisor reviews again.
@@ -45,6 +45,7 @@ All in `Keywebco/nextxus-brain`:
 - `federation-review/`: advisor (`advisor.py`), hard rules (`rules.py`, `config.json`), model calls (`llm.py`), blog evolution (`blog_evolution.py`), Senate review (`senate_review.py`).
 - `.github/workflows/federation-advisor.yml`: the reusable advisor. Any Keywebco repo joins the loop with a small caller workflow (see `federation-review/caller-template.yml`).
 - `.github/workflows/federation-advisor-here.yml`: the loop on nextxus-brain's own PRs.
+- `.github/workflows/federation-advisor-central.yml`: a 30-minute sweep of the repos in `federation-review/config.json` (`central_repos`), using the brain's own keys and build token, as a safety net.
 - `.github/workflows/blog-evolution.yml`: weekly evolution rewrite (Wednesdays 10 AM CT) and a daily single revision.
 - `.github/workflows/senate-weekly-review.yml`: Senate review, Sundays 6 PM CT, written to `02-senate/weekly-evolution/`.
 - `.github/workflows/federation-review-selftest.yml`: checks that the models and tokens answer (prints only yes or no).
@@ -55,7 +56,7 @@ Each week the oldest post (seven or more days since its last check) is re-checke
 
 ## Models and cost
 
-Free only: GitHub Actions on public repos, GitHub Models' free tier (DeepSeek), and the Federation's own provider keys (MiMo now; Gemini and DeepSeek when their keys are added as repo secrets). Grok and xAI are never used.
+Free tools only: GitHub Actions on public repos, and the Federation's own provider keys, either as repo secrets (MiMo is in nextxus-brain) or through the live Federation Gatekeeper, which holds the Gemini, DeepSeek and MiMo keys. GitHub Models, once a free route, was retired by GitHub on 2026-07-30. Each review is one short model call. Grok and xAI are never used.
 
 ## Escalation to the board
 

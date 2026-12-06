@@ -8,8 +8,9 @@ build after the reply. This should be set up automatically."
 Usage (in GitHub Actions):
   python advisor.py --repo Keywebco/x --pr 12     review one PR
   python advisor.py --repo Keywebco/x --sweep     review every open PR not yet reviewed at its head
-Env: GH_TOKEN (repo write), GITHUB_MODELS_TOKEN (free DeepSeek via GitHub
-Models), optional GEMINI_API_KEY / DEEPSEEK_API_KEY / MIMO_API_KEY.
+Env: GH_TOKEN (repo write); models come from optional GEMINI_API_KEY /
+DEEPSEEK_API_KEY / MIMO_API_KEY secrets, else the live Federation Gatekeeper
+(POST /ask with one pinned provider).
 """
 import argparse
 import json
@@ -49,6 +50,12 @@ def builder_of(pr, commits):
             return l.split(":", 1)[1].strip()
     text = (pr.get("body") or "") + "\n" + "\n".join(c["commit"]["message"] for c in commits)
     m = re.search(r"(?im)^\s*Builder-Model:\s*([^\s]+)", text)
+    if m:
+        return m.group(1)
+    m = re.search(r"(?im)Writer model:\s*`?([^`\s]+)", text)  # daily blog writer PRs
+    if m:
+        return m.group(1)
+    m = re.search(r"<!-- autoblog: [^>]*writer=([^\s>]+)", text)
     if m:
         return m.group(1)
     return "unknown"
@@ -178,7 +185,7 @@ def review(repo, num):
     verdict, data, used = None, None, None
     if advisors:
         try:
-            used, text = llm.call_first(advisors, SYSTEM, build_prompt(pr, files, builder, findings))
+            used, text = llm.call_first(advisors, SYSTEM, build_prompt(pr, files, builder, findings), max_tokens=3000)
             data = llm.extract_json(text) or {"verdict": "CHANGES", "summary": "Advisor reply was not readable JSON.", "reasons": [text[:500]]}
             verdict = "AGREE" if str(data.get("verdict", "")).upper().startswith("AGREE") else "CHANGES"
         except Exception as e:
@@ -252,10 +259,12 @@ def main():
     ap.add_argument("--repo", required=True)
     ap.add_argument("--pr", type=int)
     ap.add_argument("--sweep", action="store_true")
+    ap.add_argument("--min-age-min", type=int, default=0, help="sweep: skip PRs updated in the last N minutes")
     a = ap.parse_args()
     nums = [a.pr] if a.pr else []
     if a.sweep:
-        nums = [p["number"] for p in gh.paged(f"/repos/{a.repo}/pulls?state=open")]
+        cutoff = time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime(time.time() - 60 * a.min_age_min))
+        nums = [p["number"] for p in gh.paged(f"/repos/{a.repo}/pulls?state=open") if p["updated_at"] <= cutoff]
     failures = 0
     for n in nums:
         try:

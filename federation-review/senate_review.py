@@ -68,13 +68,13 @@ def main():
     brief = f"Week {SINCE} to {TODAY} (Central Time).\nCounts: {json.dumps(counts)}\n\nMerged changes:\n{listing[:14000]}\n\nOpen items waiting on Roger (needs-roger):\n{held_txt}"
 
     voices, used_fams = [], set()
-    for name in llm.ADVISOR_ORDER + ["mimo"]:
+    for name in llm.ADVISOR_ORDER:
         fam = llm.PROVIDERS[name]["family"]
         if fam in used_fams or not llm.available(name):
             continue
         seat = SEAT_FOR.get(fam, (0, fam))
         try:
-            txt = llm.call(name, SENATE_SYSTEM + f"\nYour seat: Seat {seat[0]}, {seat[1]}.", brief, max_tokens=900)
+            txt = llm.call(name, SENATE_SYSTEM + f"\nYour seat: Seat {seat[0]}, {seat[1]}.", brief, max_tokens=2500)
         except Exception as e:
             print("senate voice failed:", e)
             continue

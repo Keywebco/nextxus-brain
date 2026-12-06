@@ -29,18 +29,6 @@ PROVIDERS = {
         "model": "deepseek-chat",
         "key_env": "DEEPSEEK_API_KEY",
     },
-    "deepseek-github": {
-        "family": "deepseek",
-        "url": "https://models.github.ai/inference/chat/completions",
-        "model": "deepseek/DeepSeek-V3-0324",
-        "key_env": "GITHUB_MODELS_TOKEN",
-    },
-    "deepseek-r1-github": {
-        "family": "deepseek",
-        "url": "https://models.github.ai/inference/chat/completions",
-        "model": "deepseek/DeepSeek-R1-0528",
-        "key_env": "GITHUB_MODELS_TOKEN",
-    },
     "mimo": {
         "family": "mimo",
         "url": "https://api.xiaomimimo.com/v1/chat/completions",
@@ -49,8 +37,17 @@ PROVIDERS = {
     },
 }
 
+GATEKEEPER = os.getenv("GATEKEEPER_URL", "https://federation-gatekeeper.onrender.com").rstrip("/")
+# The live Federation Gatekeeper holds the Gemini, DeepSeek and MiMo keys.
+# POST /ask with a pinned provider never falls back to another model.
+for _fam in ("gemini", "deepseek", "mimo"):
+    PROVIDERS[f"gatekeeper-{_fam}"] = {"family": _fam, "url": GATEKEEPER + "/ask", "model": f"{_fam} via federation-gatekeeper",
+                                       "key_env": None, "gatekeeper": _fam}
+
 # Default advisor order (Roger's brief: Gemini, then DeepSeek, then others).
-ADVISOR_ORDER = ["gemini", "deepseek", "deepseek-github", "deepseek-r1-github", "mimo"]
+# Direct repo-secret keys first, then the same model through the gatekeeper.
+# (GitHub Models, once a free DeepSeek route, was retired by GitHub on 2026-07-30.)
+ADVISOR_ORDER = ["gemini", "gatekeeper-gemini", "deepseek", "gatekeeper-deepseek", "mimo", "gatekeeper-mimo"]
 
 
 def family_of(name: str) -> str:
@@ -67,7 +64,21 @@ def family_of(name: str) -> str:
 
 def available(name: str) -> bool:
     p = PROVIDERS[name]
+    if p.get("gatekeeper"):
+        return os.getenv("USE_GATEKEEPER", "1") == "1"
     return bool(os.getenv(p["key_env"], "").strip())
+
+
+def _gatekeeper(p, system, user, max_tokens):
+    body = json.dumps({"q": user, "system": system, "provider": p["gatekeeper"], "raw": True,
+                       "max_tokens": max_tokens}).encode()
+    req = urllib.request.Request(p["url"], data=body, method="POST",
+                                 headers={"Content-Type": "application/json", "Accept": "application/json"})
+    with urllib.request.urlopen(req, timeout=150) as r:
+        data = json.loads(r.read().decode())
+    if not data.get("ok") or data.get("provider") != p["gatekeeper"]:
+        raise RuntimeError(f"gatekeeper did not answer with {p['gatekeeper']}")
+    return data.get("answer") or ""
 
 
 def pick(exclude_families=(), order=None):
@@ -88,9 +99,26 @@ def call(name: str, system: str, user: str, max_tokens: int = 1500, temperature:
     p = PROVIDERS[name]
     if FORBIDDEN.search(p["model"]) or FORBIDDEN.search(p["url"]):
         raise RuntimeError("Grok/xAI is not allowed in the Federation loop")
+    if p.get("gatekeeper"):
+        last = None
+        for attempt in range(2):
+            try:
+                text = re.sub(r"<think>.*?</think>", "", _gatekeeper(p, system, user, max_tokens), flags=re.S).strip()
+                if text:
+                    return text
+                last = RuntimeError(f"{name}: empty reply")
+            except urllib.error.HTTPError as e:
+                last = RuntimeError(f"{name}: HTTP {e.code}")
+            except Exception as e:
+                last = RuntimeError(f"{name}: {str(e)[:80]}")
+            time.sleep(10)
+        raise last
     key = os.getenv(p["key_env"], "").strip()
     if not key:
         raise RuntimeError(f"{name}: no key configured")
+    if p["family"] == "mimo":
+        # MiMo reasons before it answers; small budgets end with empty content.
+        max_tokens = max(max_tokens, 8000)
     body = json.dumps({
         "model": p["model"],
         "messages": [{"role": "system", "content": system}, {"role": "user", "content": user}],
@@ -105,7 +133,7 @@ def call(name: str, system: str, user: str, max_tokens: int = 1500, temperature:
     last = None
     for attempt in range(2):
         try:
-            with urllib.request.urlopen(req, timeout=120) as r:
+            with urllib.request.urlopen(req, timeout=240) as r:
                 data = json.loads(r.read().decode())
             text = ((data.get("choices") or [{}])[0].get("message") or {}).get("content") or ""
             text = re.sub(r"<think>.*?</think>", "", text, flags=re.S).strip()

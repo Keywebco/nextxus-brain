@@ -9,8 +9,8 @@ on:
     - cron: '7,37 * * * *'
   workflow_dispatch:
     inputs:
-      pr_number:
-        description: 'PR number (blank = all open PRs)'
+      pr:
+        description: 'PR number (blank = all open PRs). Bot builders dispatch this with -f pr=N.'
         required: false
         default: ''
 
@@ -20,15 +20,14 @@ permissions:
   issues: write
   statuses: write
   pages: write
-  models: read
 
 concurrency:
-  group: federation-advisor-${{ github.event.pull_request.number || inputs.pr_number || 'sweep' }}
+  group: federation-advisor-${{ github.event.pull_request.number || inputs.pr || 'sweep' }}
   cancel-in-progress: false
 
 jobs:
   advise:
     uses: Keywebco/nextxus-brain/.github/workflows/federation-advisor.yml@main
     with:
-      pr_number: ${{ inputs.pr_number || '' }}
+      pr_number: ${{ inputs.pr || '' }}
     secrets: inherit
