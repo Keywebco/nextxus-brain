@@ -1,0 +1,56 @@
+{
+  "paid_deploy_repos": [
+    "federation-gatekeeper",
+    "roger-sim-api",
+    "ring-of-12-api",
+    "plexus-relay"
+  ],
+  "sealed_paths": [
+    "^00-immutable/",
+    "(^|/)SEAL\\.ya?ml$",
+    "(^|/)sealed/",
+    "(^|/)immutable/"
+  ],
+  "protected_delete_paths": [
+    "lesson",
+    "echo-core",
+    "echo64",
+    "echo-64",
+    "memory/",
+    "command-log/",
+    "rulings/"
+  ],
+  "money_paths": [
+    "(^|/)render\\.ya?ml$",
+    "(^|/)vercel\\.json$",
+    "billing",
+    "stripe",
+    "payment"
+  ],
+  "money_words": [
+    "\\bpurchase\\b",
+    "\\bupgrade (the )?plan\\b",
+    "\\bpaid plan\\b",
+    "\\bsubscription\\b",
+    "\\bcharge (the )?card\\b"
+  ],
+  "allowed_onrender_apis": [
+    "federation-gatekeeper.onrender.com",
+    "roger-sim-api",
+    "ring-of-12-api",
+    "plexus-relay"
+  ],
+  "max_diff_chars": 22000,
+  "max_changes_rounds": 2,
+  "loop_start": "2026-12-06T16:30:00Z",
+  "hold_prs": {
+    "nextxus-brain": [
+      11,
+      12,
+      13,
+      14,
+      15,
+      16
+    ]
+  }
+}

@@ -1,0 +1,37 @@
+name: Federation advisor (this repo)
+
+# Runs the builder/advisor loop on nextxus-brain's own pull requests.
+# pull_request_target runs the version of this file on main, so a PR cannot
+# change its own reviewer. The advisor only reads the diff through the API;
+# it never runs PR code.
+
+on:
+  pull_request_target:
+    types: [opened, synchronize, reopened, ready_for_review]
+  schedule:
+    - cron: '23 */2 * * *'
+  workflow_dispatch:
+    inputs:
+      pr_number:
+        description: 'PR number (blank = all open PRs)'
+        required: false
+        default: ''
+
+permissions:
+  contents: write
+  pull-requests: write
+  issues: write
+  statuses: write
+  pages: write
+  models: read
+
+concurrency:
+  group: federation-advisor-${{ github.event.pull_request.number || inputs.pr_number || 'sweep' }}
+  cancel-in-progress: false
+
+jobs:
+  advise:
+    uses: ./.github/workflows/federation-advisor.yml
+    with:
+      pr_number: ${{ inputs.pr_number || '' }}
+    secrets: inherit

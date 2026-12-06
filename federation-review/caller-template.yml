@@ -1,0 +1,34 @@
+# Copy to .github/workflows/federation-advisor.yml in any Keywebco repo to
+# join the builder/advisor loop. See FEDERATION_REVIEW_PROTOCOL.md.
+name: Federation advisor
+
+on:
+  pull_request_target:
+    types: [opened, synchronize, reopened, ready_for_review]
+  schedule:
+    - cron: '7,37 * * * *'
+  workflow_dispatch:
+    inputs:
+      pr_number:
+        description: 'PR number (blank = all open PRs)'
+        required: false
+        default: ''
+
+permissions:
+  contents: write
+  pull-requests: write
+  issues: write
+  statuses: write
+  pages: write
+  models: read
+
+concurrency:
+  group: federation-advisor-${{ github.event.pull_request.number || inputs.pr_number || 'sweep' }}
+  cancel-in-progress: false
+
+jobs:
+  advise:
+    uses: Keywebco/nextxus-brain/.github/workflows/federation-advisor.yml@main
+    with:
+      pr_number: ${{ inputs.pr_number || '' }}
+    secrets: inherit
