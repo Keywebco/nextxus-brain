@@ -74,7 +74,7 @@ records:
   title: aria-sanctuary-static
   type: repo-site
   location: https://github.com/Keywebco/aria-sanctuary-static
-  live_url: https://keywebco.github.io/aria-sanctuary-static/
+  live_url: https://next-xus.net/aria-sanctuary-static/
   live_url_status: unverified
   description: Survival duplicate of nextxus.studio — static HTML mirror for Aria
     (The Heart). GitHub Pages enabled.
@@ -110,7 +110,7 @@ records:
   title: echo-64
   type: repo-site
   location: https://github.com/Keywebco/echo-64
-  live_url: https://keywebco.github.io/echo-64/
+  live_url: https://next-xus.net/echo-64/
   live_url_status: unverified
   description: 'Echo 64 — The EC-64 Protocol: a self-contained, token-efficient encoding
     standard for AI memory, cross-system communication, and condensed context transfer.'
@@ -142,7 +142,7 @@ records:
   title: federation-browser-base
   type: repo-site
   location: https://github.com/Keywebco/federation-browser-base
-  live_url: https://keywebco.github.io/federation-browser-base/
+  live_url: https://next-xus.net/federation-browser-base/
   live_url_status: unverified
   description: NextXus Federation Browser Base OS — Zero-dependency multi-window operating
     system. Pure HTML/CSS + minimal vanilla JS. Built for 200 years. Deployed via
@@ -175,7 +175,7 @@ records:
   title: federation-gods-eye
   type: repo-site
   location: https://github.com/Keywebco/federation-gods-eye
-  live_url: https://keywebco.github.io/federation-gods-eye/
+  live_url: https://next-xus.net/federation-gods-eye/
   live_url_status: unverified
   description: NextXus Federation — God's Eye View. Full sovereign system overview
     from GitHub. Every node. Every status. One page.
@@ -191,7 +191,7 @@ records:
   title: federation-meeting-room-inner
   type: repo-site
   location: https://github.com/Keywebco/federation-meeting-room-inner
-  live_url: https://keywebco.github.io/federation-meeting-room-inner/
+  live_url: https://next-xus.net/federation-meeting-room-inner/
   live_url_status: unverified
   description: 'The Meeting Room — inner brother: the Catalyst''s build of the posted
     board. Pigeon Protocol v2. Builder''s perspective.'
@@ -210,7 +210,7 @@ records:
   title: federation-meeting-room-outer
   type: repo-site
   location: https://github.com/Keywebco/federation-meeting-room-outer
-  live_url: https://keywebco.github.io/federation-meeting-room-outer/
+  live_url: https://next-xus.net/federation-meeting-room-outer/
   live_url_status: unverified
   description: 'The Meeting Room — outer sister: the posted board where the Catalyst
     (inner) and Muse/Pontus (outer) meet directly. Pigeon Protocol v2.'
@@ -280,7 +280,7 @@ records:
   title: Keywebco
   type: repo-site
   location: https://github.com/Keywebco/Keywebco
-  live_url: https://keywebco.github.io/Keywebco/
+  live_url: https://next-xus.net/Keywebco/
   live_url_status: unverified
   description: GitHub Profile README — NextXus HumanCodex Federation
   private: false
@@ -295,7 +295,7 @@ records:
   title: keywebco.github.io
   type: repo-site
   location: https://github.com/Keywebco/keywebco.github.io
-  live_url: https://keywebco.github.io/keywebco.github.io/
+  live_url: https://next-xus.net/keywebco.github.io/
   live_url_status: unverified
   description: NextXus HumanCodex Federation Portal
   private: false
@@ -310,7 +310,7 @@ records:
   title: next-xus-com-sovereign
   type: repo-site
   location: https://github.com/Keywebco/next-xus-com-sovereign
-  live_url: https://next-xus.com
+  live_url: https://next-xus.net/next-xus-com-sovereign/
   live_url_status: verified
   description: NextXus Storefront (next-xus.com) - Federation Sovereign Backup
   private: false
@@ -319,7 +319,7 @@ records:
   status: indexed
   verified: '2026-10-16'
   relation: mirror-of
-  related_to: https://next-xus.com
+  related_to: https://next-xus.net/next-xus-com-sovereign/
   relation_note: Intentional sovereign mirror
   duplicate_of: null
   superseded_by: null
@@ -328,7 +328,7 @@ records:
   title: nextxus-agent-zero
   type: repo-site
   location: https://github.com/Keywebco/nextxus-agent-zero
-  live_url: https://keywebco.github.io/nextxus-agent-zero/
+  live_url: https://next-xus.net/nextxus-agent-zero/
   live_url_status: unverified
   description: Agent Zero — Base satellite node template for the NextXus Federation
     Ring Architecture
@@ -344,7 +344,7 @@ records:
   title: nextxus-ai-course-hub
   type: repo-site
   location: https://github.com/Keywebco/nextxus-ai-course-hub
-  live_url: https://nextxus.help
+  live_url: https://next-xus.net/nextxus-help-sovereign/
   live_url_status: verified
   description: NextXus University (nextxus.help) - AI Course Hub with Xavier, 54+
     courses. Federation Node 7 backup.
@@ -360,7 +360,7 @@ records:
   title: nextxus-ai-minds-lab
   type: repo-site
   location: https://github.com/Keywebco/nextxus-ai-minds-lab
-  live_url: https://keywebco.github.io/nextxus-ai-minds-lab/
+  live_url: https://next-xus.net/nextxus-ai-minds-lab/
   live_url_status: unverified
   description: NextXus AI Minds Lab - AI persona interaction interface. Federation
     backup.
@@ -392,7 +392,7 @@ records:
   title: nextxus-blog
   type: repo-site
   location: https://github.com/Keywebco/nextxus-blog
-  live_url: https://keywebco.github.io/nextxus-blog/
+  live_url: https://next-xus.net/nextxus-blog/
   live_url_status: unverified
   description: NextXus HumanCodex Federation — Federation news, updates and articles.
     Plain HTML on GitHub Pages.
@@ -472,7 +472,7 @@ records:
   title: nextxus-chat
   type: repo-site
   location: https://github.com/Keywebco/nextxus-chat
-  live_url: https://keywebco.github.io/nextxus-chat/
+  live_url: https://next-xus.net/nextxus-chat/
   live_url_status: unverified
   description: NextXus HumanCodex Federation — The Federation community on Telegram.
     Plain HTML on GitHub Pages.
@@ -503,7 +503,7 @@ records:
   title: nextxus-emmy-board
   type: repo-site
   location: https://github.com/Keywebco/nextxus-emmy-board
-  live_url: https://keywebco.github.io/nextxus-emmy-board/
+  live_url: https://next-xus.net/nextxus-emmy-board/
   live_url_status: unverified
   description: NextXus Emmy Board - Federation communication and governance board.
     Backup.
@@ -535,7 +535,7 @@ records:
   title: nextxus-federation-hub
   type: repo-site
   location: https://github.com/Keywebco/nextxus-federation-hub
-  live_url: https://nextxus.org
+  live_url: https://next-xus.net/nextxus-org-sovereign/
   live_url_status: verified
   description: NextXus Federation Hub - Central federation portal (nextxus.org). Backup.
   private: false
@@ -550,7 +550,7 @@ records:
   title: nextxus-free-satellites
   type: repo-site
   location: https://github.com/Keywebco/nextxus-free-satellites
-  live_url: https://keywebco.github.io/nextxus-free-satellites/
+  live_url: https://next-xus.info/
   live_url_status: unverified
   description: NextXus Federation — Free Satellite Mirror Layer. Seven public HTML
     outposts deployed across GitHub Pages, Vercel, Netlify, and Cloudflare.
@@ -569,7 +569,7 @@ records:
   title: nextxus-help-sovereign
   type: repo-site
   location: https://github.com/Keywebco/nextxus-help-sovereign
-  live_url: https://nextxus.help
+  live_url: https://next-xus.net/nextxus-help-sovereign/
   live_url_status: verified
   description: NextXus University (nextxus.help) - Federation Sovereign Backup
   private: false
@@ -578,7 +578,7 @@ records:
   status: indexed
   verified: '2026-10-16'
   relation: mirror-of
-  related_to: https://nextxus.help
+  related_to: https://next-xus.net/nextxus-help-sovereign/
   relation_note: Intentional sovereign mirror
   duplicate_of: null
   superseded_by: null
@@ -587,7 +587,7 @@ records:
   title: nextxus-humancodex
   type: repo-site
   location: https://github.com/Keywebco/nextxus-humancodex
-  live_url: https://keywebco.github.io/nextxus-humancodex/
+  live_url: https://next-xus.org/
   live_url_status: unverified
   description: 'NextXus HumanCodex: Federation member center, learning center and
     historical research center. Plain HTML on GitHub Pages.'
@@ -621,7 +621,7 @@ records:
   title: nextxus-lasting-edition
   type: repo-site
   location: https://github.com/Keywebco/nextxus-lasting-edition
-  live_url: https://keywebco.github.io/nextxus-lasting-edition/
+  live_url: https://next-xus.net/nextxus-lasting-edition/
   live_url_status: unverified
   description: NextXus Lasting Edition — sovereign 200-year AI Federation seed. Vanilla
     HTML/CSS/JS, GitHub Pages-ready.
@@ -637,7 +637,7 @@ records:
   title: nextxus-music
   type: repo-site
   location: https://github.com/Keywebco/nextxus-music
-  live_url: https://keywebco.github.io/nextxus-music/
+  live_url: https://next-xus.net/nextxus-music/
   live_url_status: unverified
   description: NextXus HumanCodex Federation — Voices AI songs from the Federation.
     Plain HTML on GitHub Pages.
@@ -653,7 +653,7 @@ records:
   title: nextxus-online-sovereign
   type: repo-site
   location: https://github.com/Keywebco/nextxus-online-sovereign
-  live_url: https://nextxus.online
+  live_url: https://next-xus.org/core/
   live_url_status: retired
   retired_note: 'Retired 2026-11-20 by Roger Keyserling: legacy Emergent site, content folded into next-xus.net, next-xus.biz and the GitHub copies.'
   description: NextXus Core — nextxus.online sovereign pillar (built 2026-08-23, doctrine-first)
@@ -663,7 +663,7 @@ records:
   status: indexed
   verified: '2026-10-16'
   relation: mirror-of
-  related_to: https://nextxus.online
+  related_to: https://next-xus.org/core/
   relation_note: Intentional sovereign mirror
   duplicate_of: null
   superseded_by: null
@@ -672,7 +672,7 @@ records:
   title: nextxus-org-sovereign
   type: repo-site
   location: https://github.com/Keywebco/nextxus-org-sovereign
-  live_url: https://nextxus.org
+  live_url: https://next-xus.net/nextxus-org-sovereign/
   live_url_status: verified
   description: NextXus Archive — nextxus.org sovereign pillar (built 2026-08-23, doctrine-first)
   private: false
@@ -681,7 +681,7 @@ records:
   status: indexed
   verified: '2026-10-16'
   relation: mirror-of
-  related_to: https://nextxus.org
+  related_to: https://next-xus.net/nextxus-org-sovereign/
   relation_note: Intentional sovereign mirror
   duplicate_of: null
   superseded_by: null
@@ -690,7 +690,7 @@ records:
   title: nextxus-process
   type: repo-site
   location: https://github.com/Keywebco/nextxus-process
-  live_url: https://keywebco.github.io/nextxus-process/
+  live_url: https://next-xus.net/nextxus-process/
   live_url_status: unverified
   description: NextXus HumanCodex Federation — How the Federation builds and runs.
     Plain HTML on GitHub Pages.
@@ -722,7 +722,7 @@ records:
   title: nextxus-research-hub
   type: repo-site
   location: https://github.com/Keywebco/nextxus-research-hub
-  live_url: https://keywebco.github.io/nextxus-research-hub/
+  live_url: https://next-xus.net/nextxus-research-hub/
   live_url_status: unverified
   description: NextXus HumanCodex Federation — The free API stack and research sources.
     Plain HTML on GitHub Pages.
@@ -738,7 +738,7 @@ records:
   title: nextxus-senate
   type: repo-site
   location: https://github.com/Keywebco/nextxus-senate
-  live_url: https://keywebco.github.io/nextxus-senate/
+  live_url: https://next-xus.net/nextxus-senate/
   live_url_status: unverified
   description: NextXus HumanCodex Federation — Federation governance. Plain HTML on
     GitHub Pages.
@@ -754,7 +754,7 @@ records:
   title: nextxus-sim
   type: repo-site
   location: https://github.com/Keywebco/nextxus-sim
-  live_url: https://keywebco.github.io/nextxus-sim/
+  live_url: https://next-xus.net/nextxus-sim/
   live_url_status: unverified
   description: NextXus SIM — The Shared Mind. Sovereign conference room for the NextXus
     Federation. Where the Architect, the Catalyst, and the Librarian meet.
@@ -786,7 +786,7 @@ records:
   title: nextxus-sim-telegram
   type: repo-site
   location: https://github.com/Keywebco/nextxus-sim-telegram
-  live_url: https://keywebco.github.io/nextxus-sim-telegram/
+  live_url: https://next-xus.net/nextxus-sim-telegram/
   live_url_status: unverified
   description: Roger Sim Telegram webhook bridge
   private: false
@@ -801,7 +801,7 @@ records:
   title: NextXus-Sovereign-Mirror
   type: repo-site
   location: https://github.com/Keywebco/NextXus-Sovereign-Mirror
-  live_url: https://keywebco.github.io/NextXus-Sovereign-Mirror/
+  live_url: https://next-xus.net/NextXus-Sovereign-Mirror/
   live_url_status: unverified
   description: NextXus Federation Sovereign Mirror — Static failsafe archive preserving
     all navigation paths
@@ -820,7 +820,7 @@ records:
   title: nextxus-space-sovereign
   type: repo-site
   location: https://github.com/Keywebco/nextxus-space-sovereign
-  live_url: https://nextxus.space
+  live_url: https://next-xus.net/nextxus-space-sovereign/
   live_url_status: verified
   description: NextXus Space (nextxus.space) - Federation Sovereign Backup
   private: false
@@ -829,7 +829,7 @@ records:
   status: indexed
   verified: '2026-10-16'
   relation: mirror-of
-  related_to: https://nextxus.space
+  related_to: https://next-xus.net/nextxus-space-sovereign/
   relation_note: Intentional sovereign mirror
   duplicate_of: null
   superseded_by: null
@@ -838,7 +838,7 @@ records:
   title: nextxus-staging
   type: repo-site
   location: https://github.com/Keywebco/nextxus-staging
-  live_url: https://keywebco.github.io/nextxus-staging/
+  live_url: https://next-xus.net/nextxus-staging/
   live_url_status: unverified
   description: NextXus Staging - Development/staging environment for Federation sites.
     Backup.
@@ -854,7 +854,7 @@ records:
   title: nextxus-studio-sovereign
   type: repo-site
   location: https://github.com/Keywebco/nextxus-studio-sovereign
-  live_url: https://nextxus.studio
+  live_url: https://next-xus.net/nextxus-studio-sovereign/
   live_url_status: verified
   description: NextXus Sanctuary — nextxus.studio sovereign pillar (built 2026-08-23,
     doctrine-first)
@@ -864,7 +864,7 @@ records:
   status: indexed
   verified: '2026-10-16'
   relation: mirror-of
-  related_to: https://nextxus.studio
+  related_to: https://next-xus.net/nextxus-studio-sovereign/
   relation_note: Intentional sovereign mirror
   duplicate_of: null
   superseded_by: null
@@ -873,7 +873,7 @@ records:
   title: nextxus-tech-sovereign
   type: repo-site
   location: https://github.com/Keywebco/nextxus-tech-sovereign
-  live_url: https://nextxus.tech
+  live_url: https://next-xus.net/nextxus-tech-sovereign/
   live_url_status: verified
   description: Sovereign mirror of nextxus.tech — The NextXus Federation Admin Throne
   private: false
@@ -882,7 +882,7 @@ records:
   status: indexed
   verified: '2026-10-16'
   relation: mirror-of
-  related_to: https://nextxus.tech
+  related_to: https://next-xus.net/nextxus-tech-sovereign/
   relation_note: Intentional sovereign mirror
   duplicate_of: null
   superseded_by: null
@@ -907,7 +907,7 @@ records:
   title: nextxus-truth-gate-core
   type: repo-site
   location: https://github.com/Keywebco/nextxus-truth-gate-core
-  live_url: https://keywebco.github.io/nextxus-truth-gate-core/
+  live_url: https://next-xus.net/nextxus-truth-gate-core/
   live_url_status: unverified
   description: NextXus Truth Gate Core - Core truth verification and Federation knowledge
     system. Backup.
@@ -923,7 +923,7 @@ records:
   title: nextxus-unified-storefront
   type: repo-site
   location: https://github.com/Keywebco/nextxus-unified-storefront
-  live_url: https://keywebco.github.io/nextxus-unified-storefront/
+  live_url: https://next-xus.net/nextxus-unified-storefront/
   live_url_status: unverified
   description: NextXus Unified Storefront (next-xus.com) - Federation commerce/storefront.
     Backup.
@@ -1035,7 +1035,7 @@ records:
   title: plexus-relay
   type: repo-site
   location: https://github.com/Keywebco/plexus-relay
-  live_url: https://keywebco.github.io/plexus-relay/
+  live_url: https://next-xus.net/plexus-relay/
   live_url_status: unverified
   description: Plexus — AI Relay Interface. NextXus Federation freestanding multi-mind
     communication bus.
@@ -1371,7 +1371,7 @@ records:
   title: ring-of-12
   type: repo-site
   location: https://github.com/Keywebco/ring-of-12
-  live_url: https://keywebco.github.io/ring-of-12/
+  live_url: https://next-xus.net/ring-of-12/
   live_url_status: unverified
   description: Ring of 12 — HumanCodex Federation
   private: false
@@ -1437,7 +1437,7 @@ records:
   title: ring-of-three
   type: repo-site
   location: https://github.com/Keywebco/ring-of-three
-  live_url: https://keywebco.github.io/ring-of-three/
+  live_url: https://next-xus.net/ring-of-three/
   live_url_status: unverified
   description: Ring of Three — Mind Heart Stabilizer. NEXTXUS HUMANCODEX. Forever
     Free.
@@ -1453,7 +1453,7 @@ records:
   title: roger-keyserling
   type: repo-site
   location: https://github.com/Keywebco/roger-keyserling
-  live_url: https://keywebco.github.io/roger-keyserling/
+  live_url: https://next-xus.net/roger-keyserling/
   live_url_status: unverified
   description: Roger C. Keyserling — Personal Identity & Federation Link Hub
   private: false
@@ -1873,7 +1873,7 @@ records:
   title: NextXus Blog (GitHub)
   type: blog
   location: https://github.com/Keywebco/nextxus-blog
-  live_url: https://keywebco.github.io/nextxus-blog/
+  live_url: https://next-xus.net/nextxus-blog/
   live_url_status: unverified
   topics:
   - news

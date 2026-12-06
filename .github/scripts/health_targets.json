@@ -382,53 +382,5 @@
   "timeout": 30,
   "tries": 2,
   "wait": 15
- },
- {
-  "name": "Legacy hosted site: nextxus.org",
-  "url": "https://nextxus.org/",
-  "kind": "watch only",
-  "timeout": 60,
-  "tries": 2,
-  "wait": 20
- },
- {
-  "name": "Legacy hosted site: nextxus.tech",
-  "url": "https://nextxus.tech/",
-  "kind": "watch only",
-  "timeout": 60,
-  "tries": 2,
-  "wait": 20
- },
- {
-  "name": "Legacy hosted site: nextxus.space",
-  "url": "https://nextxus.space/",
-  "kind": "watch only",
-  "timeout": 60,
-  "tries": 2,
-  "wait": 20
- },
- {
-  "name": "Legacy hosted site: nextxus.studio",
-  "url": "https://nextxus.studio/",
-  "kind": "watch only",
-  "timeout": 60,
-  "tries": 2,
-  "wait": 20
- },
- {
-  "name": "Legacy hosted site: nextxus.help",
-  "url": "https://nextxus.help/",
-  "kind": "watch only",
-  "timeout": 60,
-  "tries": 2,
-  "wait": 20
- },
- {
-  "name": "Legacy hosted site: next-xus.com",
-  "url": "https://next-xus.com/",
-  "kind": "watch only",
-  "timeout": 60,
-  "tries": 2,
-  "wait": 20
  }
 ]

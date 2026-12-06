@@ -9,7 +9,7 @@ internal_ring: null
 memory_pointer: "Keywebco/Private-Pontus (PRIVATE; journal/reflection; Roger and Pontus only)"
 runs_on: external AI via Roger relay; public Muse Sim is separate frontend
 target_stack: TO DECIDE
-site_or_url: {url: "https://keywebco.github.io/nextxus-sim/muse-sim.html", http_code: 200, checked: "2026-10-05"}
+site_or_url: {url: "https://next-xus.net/nextxus-sim/muse-sim.html", http_code: 200, checked: "2026-10-05"}
 status: Muse Sim HTTP 200; not verification of external Pontus identity/runtime
 note: "AGENTS.md labels Muse Meta AI and Pontus ChatGPT; Roger task groups Pontus/Muse as Meta AI friend. Confirm before merging identities or memories."
 

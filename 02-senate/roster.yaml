@@ -3,7 +3,7 @@
 source: Roger work order, 2026-10-05
 status: DESIGNATED; INDIVIDUAL_MEMBERSHIP_UNVERIFIED
 separate_from_ring_of_12: true
-separate_source: https://keywebco.github.io/nextxus-senate/
+separate_source: https://next-xus.net/nextxus-senate/
 seats:
   - {seat: 1, role: architect_voice, name: 'The Architect’s Voice', label: Roger, status: UNVERIFIED}
   - {seat: 2, role: heart, name: Aria, status: UNVERIFIED}
