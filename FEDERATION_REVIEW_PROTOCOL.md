@@ -52,7 +52,7 @@ All in `Keywebco/nextxus-brain`:
 
 ## Evolution of the blog
 
-Each week the oldest post (seven or more days since its last check) is re-checked: the pages it cites are fetched again, and the Wikipedia API is searched for its main claims (free, no key). The builder (MiMo) proposes a revised post as a PR. The earlier version is archived at `archive/evolution/<post>/<date>.html` in the blog repo and is never deleted. A note at the end of the post links to the earlier version. The advisor (a different model) reviews the PR like any other. The Prime Directives series is excluded, because canon rewrites need Roger.
+Each week the oldest post (seven or more days since it was last published, edited, or checked) is re-checked: the pages it cites are fetched again, and the Wikipedia API is searched for its main claims (free, no key). The builder (MiMo) pushes the revised post to an `evolution/*` branch in nextxus-blog, and the blog's `evolution-pr.yml` opens the PR and calls the advisor. The earlier version is archived at `archive/evolution/<post>/<date>.html` in the blog repo and is never deleted. A note at the end of the post links to the earlier version. The advisor (a different model) reviews the PR like any other. The Prime Directives series is excluded, because canon rewrites need Roger.
 
 ## Models and cost
 

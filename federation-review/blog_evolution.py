@@ -94,7 +94,11 @@ def pick_post(blog, log):
             continue
         m = re.search(r'<time datetime="(\d{4}-\d{2}-\d{2})', doc)
         published = m.group(1) if m else "2000-01-01"
-        last = log["posts"].get(fn, {}).get("last_evolved", published)
+        try:  # last time anyone changed the file (a fresh edit resets the clock)
+            touched = run("git", "log", "-1", "--format=%cs", "--", f"posts/{fn}", cwd=blog).strip() or published
+        except Exception:
+            touched = published
+        last = max(published, touched, log["posts"].get(fn, {}).get("last_evolved", "2000-01-01"))
         age = (dt.date.fromisoformat(TODAY) - dt.date.fromisoformat(last)).days
         if age >= MIN_AGE_DAYS:
             cands.append((last, fn))
@@ -174,20 +178,18 @@ def propose(blog, repo):
     os.makedirs(os.path.join(blog, "evolution"), exist_ok=True)
     json.dump(log, open(os.path.join(blog, "evolution", "log.json"), "w"), indent=2)
     branch = f"evolution/{slug}-{TODAY}"
-    run("git", "checkout", "-b", branch, cwd=blog)
-    run("git", "add", "-A", cwd=blog)
-    run("git", "commit", "-m", f"Evolution: re-check and revise {fn}\n\nBuilder-Model: {used}", cwd=blog)
-    run("git", "push", "origin", branch, cwd=blog)
     notes = "\n".join(f"- {n}" for n in data.get("change_notes", [])[:12]) or "- (none given)"
     used_src = "\n".join(f"- {u}" for u in data.get("sources_used", [])[:12]) or "\n".join(f"- {u}" for u, _ in srcs[:12])
     body = (f"Weekly evolution rewrite of `posts/{fn}`, proposed by the builder (`{used}`).\n\n"
-            f"**What changed**\n{notes}\n\n**Sources checked**\n{used_src}\n\n"
+            f"What changed:\n{notes}\n\nSources checked:\n{used_src}\n\n"
             f"The earlier version is archived at `{arch_rel}` (never deleted).\n"
             f"A different AI (the Federation advisor) reviews this PR. AGREE merges it; CHANGES gets one revision.\n\n"
             f"Builder-Model: {used}")
-    pr = gh.post(f"/repos/{repo}/pulls", {"title": f"Evolution: {title}", "head": branch, "base": "main", "body": body})
-    gh.add_labels(repo, pr["number"], ["evolution", "federation-review", f"builder:{used}"])
-    print("Opened", pr["html_url"])
+    run("git", "checkout", "-b", branch, cwd=blog)
+    run("git", "add", "-A", cwd=blog)
+    run("git", "commit", "-m", f"Evolution: {title}\n\n{body}", cwd=blog)
+    run("git", "push", "origin", branch, cwd=blog)
+    print(f"Pushed {branch}; nextxus-blog's evolution-pr workflow opens the PR and calls the advisor.")
 
 
 def commit_log_only(blog, repo, log, fn):
@@ -196,12 +198,9 @@ def commit_log_only(blog, repo, log, fn):
     branch = f"evolution/check-{fn[:-5]}-{TODAY}"
     run("git", "checkout", "-b", branch, cwd=blog)
     run("git", "add", "evolution/log.json", cwd=blog)
-    run("git", "commit", "-m", f"Evolution check log: {fn} (no change)\n\nBuilder-Model: mimo", cwd=blog)
+    run("git", "commit", "-m", f"Evolution check log: {fn} (no change)\n\nThe builder re-checked this post against fresh sources and found nothing to change. This PR only records the check.\n\nBuilder-Model: mimo", cwd=blog)
     run("git", "push", "origin", branch, cwd=blog)
-    pr = gh.post(f"/repos/{repo}/pulls", {"title": f"Evolution check log: {fn} (no change)", "head": branch, "base": "main",
-                                          "body": "The builder re-checked this post against fresh sources and found nothing to change. This PR only records the check.\n\nBuilder-Model: mimo"})
-    gh.add_labels(repo, pr["number"], ["evolution", "federation-review", "builder:mimo"])
-    print("Opened", pr["html_url"])
+    print(f"Pushed {branch}; nextxus-blog opens the PR.")
 
 
 def revise(blog, repo):
