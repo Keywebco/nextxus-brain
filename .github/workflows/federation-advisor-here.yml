@@ -1,12 +1,13 @@
 name: Federation advisor (this repo)
 
 # Runs the builder/advisor loop on nextxus-brain's own pull requests.
-# pull_request_target runs the version of this file on main, so a PR cannot
-# change its own reviewer. The advisor only reads the diff through the API;
-# it never runs PR code.
+# Runs on pull_request (GitHub blocks pull_request_target on public repos
+# since 2026-12-02). The advisor scripts always come from nextxus-brain main,
+# never from the PR, and only read the diff through the API; PR code is never
+# run. PRs from forks get no write token and are never auto-merged.
 
 on:
-  pull_request_target:
+  pull_request:
     types: [opened, synchronize, reopened, ready_for_review]
   schedule:
     - cron: '23 */2 * * *'

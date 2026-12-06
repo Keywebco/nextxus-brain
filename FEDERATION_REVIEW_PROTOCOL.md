@@ -17,7 +17,7 @@ Approved by Roger Keyserling on 2026-12-06 (10:42 to 10:44 AM CT). Built the sam
 ## The loop
 
 1. The builder opens a PR (it suggests).
-2. The advisor workflow runs automatically on that PR, or when a bot builder (such as the daily blog writer) dispatches it. A central sweep in nextxus-brain also checks every 30 minutes for anything missed. It reviews only through the GitHub API; it never runs PR code. It uses `pull_request_target`, so a PR cannot change its own reviewer.
+2. The advisor workflow runs automatically on that PR, or when a bot builder (such as the daily blog writer) dispatches it. A central sweep in nextxus-brain also checks every 30 minutes for anything missed. It reviews only through the GitHub API and never runs PR code. The advisor scripts always come from nextxus-brain main, not from the PR. (GitHub blocks `pull_request_target` on public repos since 2026-12-02, so the trigger is `pull_request`. The central sweep runs only main-branch code, as a backstop.)
 3. The advisor posts its verdict as a PR comment and a `federation-advisor` commit status.
 4. **AGREE** → the PR is squash-merged automatically (no force pushes). Sites built from the branch are rebuilt.
 5. **CHANGES** → label `advisor:changes`. The builder gets one revision: it pushes a new commit, and the advisor reviews again.
