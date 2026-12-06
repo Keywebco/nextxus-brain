@@ -1,0 +1,65 @@
+name: Federation advisor (reusable)
+
+# Builder/advisor loop approved by Roger Keyserling on 2026-12-06.
+# One AI builds and suggests (opens a PR). A different AI reviews it here.
+# AGREE -> auto-merge (squash). CHANGES -> builder gets one revision.
+# Second CHANGES, money, sealed files, secrets, or paid deploys -> needs-roger.
+#
+# Any Keywebco repo calls this with:
+#   jobs:
+#     advise:
+#       uses: Keywebco/nextxus-brain/.github/workflows/federation-advisor.yml@main
+#       secrets: inherit
+# and grants: contents write, pull-requests write, issues write, statuses write, models read.
+# See FEDERATION_REVIEW_PROTOCOL.md in nextxus-brain.
+
+on:
+  workflow_call:
+    inputs:
+      pr_number:
+        description: 'One PR to review (blank = the event PR, or sweep all open PRs)'
+        required: false
+        type: string
+        default: ''
+      dry_run:
+        required: false
+        type: boolean
+        default: false
+    secrets:
+      GEMINI_API_KEY:
+        required: false
+      DEEPSEEK_API_KEY:
+        required: false
+      MIMO_API_KEY:
+        required: false
+
+jobs:
+  advise:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Get the advisor scripts (nextxus-brain main)
+        uses: actions/checkout@v4
+        with:
+          repository: Keywebco/nextxus-brain
+          ref: main
+          path: fedbrain
+          sparse-checkout: federation-review
+      - name: Review
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GITHUB_MODELS_TOKEN: ${{ github.token }}
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          DEEPSEEK_API_KEY: ${{ secrets.DEEPSEEK_API_KEY }}
+          MIMO_API_KEY: ${{ secrets.MIMO_API_KEY }}
+          ADVISOR_DRY_RUN: ${{ inputs.dry_run && '1' || '0' }}
+          REPO: ${{ github.repository }}
+          INPUT_PR: ${{ inputs.pr_number }}
+          EVENT_PR: ${{ github.event.pull_request.number }}
+        run: |
+          PR="${INPUT_PR:-$EVENT_PR}"
+          if [ -n "$PR" ]; then
+            python3 fedbrain/federation-review/advisor.py --repo "$REPO" --pr "$PR"
+          else
+            python3 fedbrain/federation-review/advisor.py --repo "$REPO" --sweep
+          fi

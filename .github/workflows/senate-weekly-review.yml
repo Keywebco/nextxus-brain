@@ -1,0 +1,58 @@
+name: Senate weekly review of evolution
+
+# Roger, 2026-12-06: "Evolution in action is reviewed by the Senate weekly."
+# Sundays 6 PM Central (00:00 UTC Monday while Central is on standard time).
+# Writes 02-senate/weekly-evolution/YYYY-MM-DD.md and opens an issue for the
+# board relay. Flags needs-roger when voices disagree or items wait on Roger.
+
+on:
+  schedule:
+    - cron: '0 0 * * 1'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  issues: write
+  models: read
+
+concurrency:
+  group: senate-weekly-review
+  cancel-in-progress: false
+
+jobs:
+  review:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - name: Compile the week and ask the Senate voices
+        id: senate
+        env:
+          GH_TOKEN: ${{ secrets.BUILD_GITHUB_TOKEN || github.token }}
+          GITHUB_MODELS_TOKEN: ${{ github.token }}
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          DEEPSEEK_API_KEY: ${{ secrets.DEEPSEEK_API_KEY }}
+          MIMO_API_KEY: ${{ secrets.MIMO_API_KEY }}
+        run: python3 federation-review/senate_review.py
+      - name: Save the digest (new file only, append-only record)
+        env:
+          DIGEST: ${{ steps.senate.outputs.path }}
+        run: |
+          git config user.name "federation-senate-review[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add "$DIGEST"
+          git commit -m "Senate weekly review of evolution: $DIGEST" || exit 0
+          git pull --rebase -q origin main && git push origin HEAD:main
+      - name: Open the board-relay issue
+        env:
+          GH_TOKEN: ${{ github.token }}
+          DIGEST: ${{ steps.senate.outputs.path }}
+          FLAGGED: ${{ steps.senate.outputs.flagged }}
+          VERDICT: ${{ steps.senate.outputs.verdict }}
+        run: |
+          gh label create senate-digest --color 0e8a16 --description "Weekly Senate review digest" 2>/dev/null || true
+          gh label create needs-roger --color b60205 --description "Federation loop: Roger's word is needed" 2>/dev/null || true
+          LABELS="senate-digest"; [ "$FLAGGED" = "true" ] && LABELS="senate-digest,needs-roger"
+          gh issue create --title "Senate weekly review: $VERDICT ($(basename "$DIGEST" .md))" \
+            --label "$LABELS" \
+            --body "Weekly Senate review of evolution is saved at [$DIGEST](https://github.com/${{ github.repository }}/blob/main/$DIGEST). The Chief of Staff relays this to the shared Federation board. Overall: **$VERDICT**."

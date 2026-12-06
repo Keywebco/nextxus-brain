@@ -1,0 +1,54 @@
+name: Blog evolution (weekly rewrite + one revision)
+
+# Roger, 2026-12-06: rewriting blogs with investigated research is how
+# evolution happens in thought and knowledge; it runs automatically.
+# Wednesdays 10 AM Central: re-check the oldest post (7+ days since its last
+# check) against its cited sources and Wikipedia, and propose a rewrite PR
+# to Keywebco/nextxus-blog. Builder = MiMo. The blog's advisor (a different
+# model) reviews; AGREE auto-merges. Daily: one revision if the advisor
+# asked for changes. Old versions are archived in the blog repo.
+
+on:
+  schedule:
+    - cron: '0 16 * * 3'
+    - cron: '40 15 * * *'
+  workflow_dispatch:
+    inputs:
+      mode:
+        type: choice
+        options: [propose, revise]
+        default: propose
+
+permissions:
+  contents: read
+
+concurrency:
+  group: blog-evolution
+  cancel-in-progress: false
+
+jobs:
+  evolve:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: fedbrain
+          sparse-checkout: federation-review
+      - uses: actions/checkout@v4
+        with:
+          repository: Keywebco/nextxus-blog
+          token: ${{ secrets.BUILD_GITHUB_TOKEN }}
+          path: blog
+          fetch-depth: 0
+      - name: Run
+        env:
+          GH_TOKEN: ${{ secrets.BUILD_GITHUB_TOKEN }}
+          MIMO_API_KEY: ${{ secrets.MIMO_API_KEY }}
+          MODE: ${{ github.event_name == 'workflow_dispatch' && inputs.mode || (github.event.schedule == '0 16 * * 3' && 'propose' || 'revise') }}
+        run: |
+          cd blog
+          git config user.name "federation-evolution[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          cd ..
+          python3 fedbrain/federation-review/blog_evolution.py "$MODE" --blog-dir blog --repo Keywebco/nextxus-blog
