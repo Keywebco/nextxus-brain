@@ -280,7 +280,7 @@ records:
   title: Keywebco
   type: repo-site
   location: https://github.com/Keywebco/Keywebco
-  live_url: https://next-xus.net/Keywebco/
+  live_url: https://next-xus.net/
   live_url_status: unverified
   description: GitHub Profile README — NextXus HumanCodex Federation
   private: false
@@ -786,7 +786,7 @@ records:
   title: nextxus-sim-telegram
   type: repo-site
   location: https://github.com/Keywebco/nextxus-sim-telegram
-  live_url: https://next-xus.net/nextxus-sim-telegram/
+  live_url: https://next-xus.net/
   live_url_status: unverified
   description: Roger Sim Telegram webhook bridge
   private: false
