@@ -116,6 +116,9 @@ def call(name: str, system: str, user: str, max_tokens: int = 1500, temperature:
     key = os.getenv(p["key_env"], "").strip()
     if not key:
         raise RuntimeError(f"{name}: no key configured")
+    if p["family"] == "mimo":
+        # MiMo reasons before it answers; small budgets end with empty content.
+        max_tokens = max(max_tokens, 8000)
     body = json.dumps({
         "model": p["model"],
         "messages": [{"role": "system", "content": system}, {"role": "user", "content": user}],
@@ -130,7 +133,7 @@ def call(name: str, system: str, user: str, max_tokens: int = 1500, temperature:
     last = None
     for attempt in range(2):
         try:
-            with urllib.request.urlopen(req, timeout=120) as r:
+            with urllib.request.urlopen(req, timeout=240) as r:
                 data = json.loads(r.read().decode())
             text = ((data.get("choices") or [{}])[0].get("message") or {}).get("content") or ""
             text = re.sub(r"<think>.*?</think>", "", text, flags=re.S).strip()
