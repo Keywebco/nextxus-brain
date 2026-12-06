@@ -36,9 +36,10 @@ Federation rules:
 2. No secrets, keys or tokens in code or text.
 3. Never delete or rewrite lesson, memory, ruling or sealed/immutable files (Echo 64: archive, never delete).
 4. Free tools and free hosting only. Anything that costs money needs Roger's word.
-5. Grok / xAI is never used.
+5. Grok / xAI is never used inside Federation products: no Grok/xAI API calls, model names or keys in code or content. This is about what the code calls, NOT about who built the PR: the Chief of Staff and the Grok staff bots are Roger's appointed builders, and the builder's identity is never a reason for CHANGES.
 6. Facts must be accurate and checkable; blog text should be plain, kind, and true. Write Next-Xus with the hyphen in new prose.
-7. Old versions of rewritten content must be archived, not deleted.
+7. Old versions of rewritten published content must be archived, not deleted. Removing a scratch/test file, or undoing a change, is fine.
+Judge only the diff in front of you. Do not ask for re-verification of the current date or of how this loop works; the date is given below.
 Reply with ONLY a JSON object:
 {"verdict":"AGREE" or "CHANGES","summary":"one or two plain sentences","reasons":["..."],"requested_changes":["..."],"costs_money":true/false,"factual_concerns":["..."]}"""
 
@@ -85,7 +86,9 @@ def build_prompt(pr, files, builder, findings):
             parts.append("...(remaining files not shown)...")
             break
     rule_txt = "\n".join(f"- [{x['level']}] {x['msg']}" for x in findings) or "- none"
+    today = time.strftime("%Y-%m-%d", time.gmtime(time.time() - 6 * 3600))
     return (
+        f"Today (America/Chicago): {today}\n"
         f"Repository: {pr['base']['repo']['full_name']}\nPR #{pr['number']}: {pr['title']}\n"
         f"Builder model: {builder}\n\nDescription:\n{(pr.get('body') or '(none)')[:3000]}\n\n"
         f"Automatic rule checks:\n{rule_txt}\n\nDiff:\n" + "\n".join(parts)

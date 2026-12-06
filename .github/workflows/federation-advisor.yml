@@ -10,7 +10,7 @@ name: Federation advisor (reusable)
 #     advise:
 #       uses: Keywebco/nextxus-brain/.github/workflows/federation-advisor.yml@main
 #       secrets: inherit
-# and grants: contents write, pull-requests write, issues write, statuses write, models read.
+# and grants: contents write, pull-requests write, issues write, statuses write, pages write.
 # See FEDERATION_REVIEW_PROTOCOL.md in nextxus-brain.
 
 on:
