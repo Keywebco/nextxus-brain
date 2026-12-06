@@ -44,6 +44,7 @@ def collect():
         labels = [l["name"] for l in it.get("labels", [])]
         repo = it["repository_url"].split("/repos/")[-1]
         kind = ("evolution" if "evolution" in labels else "auto-blog" if "autoblog" in labels
+                else "advisor agreed, person merged" if {"advisor:agree", "needs-human-merge"} <= set(labels)
                 else "advisor auto-merge" if "advisor:agree" in labels else "other merge")
         rows.append({"repo": repo, "num": it["number"], "title": it["title"], "url": it["html_url"],
                      "merged": (it.get("pull_request") or {}).get("merged_at") or it.get("closed_at"), "kind": kind, "labels": labels})
