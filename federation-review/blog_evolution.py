@@ -25,6 +25,7 @@ sys.path.insert(0, os.path.dirname(__file__))
 import gh  # noqa: E402
 import llm  # noqa: E402
 import rules  # noqa: E402
+import canon_gate  # noqa: E402
 
 BUILDER_ORDER = ["mimo"]  # builder family must differ from the blog advisor
 MIN_AGE_DAYS = 7
@@ -126,7 +127,7 @@ def ask_builder(user):
     return used, data
 
 
-def validate(old_main, new_main):
+def validate(old_main, new_main, filename="post.html", full_html=None):
     if not new_main or len(new_main) < 0.6 * len(old_main) or len(new_main) > 1.7 * len(old_main):
         return "new text length is out of range"
     if re.search(r"(?i)<(script|iframe|form|object|embed)\b", new_main):
@@ -135,6 +136,9 @@ def validate(old_main, new_main):
         return "new text has a non-Federation site link"
     if re.search(r"(?i)grok|x\.ai", new_main) and not re.search(r"(?i)grok|x\.ai", old_main):
         return "new text mentions Grok"
+    hits = canon_gate.check_text(full_html or new_main, filename)
+    if hits:
+        return "canon gate: " + hits[0]["msg"]
     return None
 
 
@@ -161,7 +165,7 @@ def propose(blog, repo):
         entry.setdefault("checks", []).append({"date": TODAY, "result": "no change", "model": used})
         return commit_log_only(blog, repo, log, fn)
     new_main = data["main_html"]
-    bad = validate(main, new_main)
+    bad = validate(main, new_main, fn, head + new_main + tail)
     if bad:
         print(f"{fn}: rewrite rejected before PR ({bad}).")
         return

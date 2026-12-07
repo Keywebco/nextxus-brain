@@ -23,6 +23,7 @@ sys.path.insert(0, os.path.dirname(__file__))
 import gh  # noqa: E402
 import llm  # noqa: E402
 import rules  # noqa: E402
+import canon_gate  # noqa: E402
 
 MARK = "<!-- federation-advisor"
 CFG = rules.CONFIG
@@ -183,6 +184,16 @@ def review(repo, num):
     builder = builder_of(pr, commits)
     bfam = llm.family_of(builder)
     findings = rules.check(repo, files, pr.get("body") or "")
+    if (repo or "").split("/")[-1] == "nextxus-blog":
+        def _file_at(r, path, ref):
+            import base64
+            import urllib.parse
+            data = gh.get(f"/repos/{r}/contents/{urllib.parse.quote(path, safe='/')}?ref={ref}")
+            if isinstance(data, dict) and data.get("encoding") == "base64":
+                return base64.b64decode(data["content"]).decode("utf-8", "replace")
+            return ""
+        head_sha = (pr.get("head") or {}).get("sha") or sha
+        findings.extend(canon_gate.check_pr(repo, files, head_sha, get_file=_file_at))
     advisors = llm.pick(exclude_families={bfam})
 
     verdict, data, used = None, None, None
