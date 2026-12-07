@@ -192,7 +192,8 @@ def review(repo, num):
             if isinstance(data, dict) and data.get("encoding") == "base64":
                 return base64.b64decode(data["content"]).decode("utf-8", "replace")
             return ""
-        findings.extend(canon_gate.check_pr(repo, files, sha, get_file=_file_at))
+        head_sha = (pr.get("head") or {}).get("sha") or sha
+        findings.extend(canon_gate.check_pr(repo, files, head_sha, get_file=_file_at))
     advisors = llm.pick(exclude_families={bfam})
 
     verdict, data, used = None, None, None
