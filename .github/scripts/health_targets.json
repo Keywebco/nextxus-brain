@@ -209,7 +209,7 @@
   "tries": 2,
   "wait": 20,
   "must": [
-   "nx-commons-bar"
+   "federation-ui/chrome.js"
   ]
  },
  {
