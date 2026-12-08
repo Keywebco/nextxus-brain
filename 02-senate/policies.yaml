@@ -4,37 +4,37 @@ policies:
   - id: POL-001
     title: Truth Before Comfort
     text: Every deliberation starts from what is true, not from what is pleasant to hear. Claims are verified before they count.
-    source: https://keywebco.github.io/nextxus-senate/
+    source: https://next-xus.net/nextxus-senate/
     status: DOCUMENTED_PUBLIC
   - id: POL-002
     title: Legacy Before Ego
     text: Decisions are measured on a 200-year horizon. Who gets credit doesn't matter. What lasts does.
-    source: https://keywebco.github.io/nextxus-senate/
+    source: https://next-xus.net/nextxus-senate/
     status: DOCUMENTED_PUBLIC
   - id: POL-003
     title: Give Without Reward
     text: The Federation exists to give. Policies that extract from people instead of serving them are out of order.
-    source: https://keywebco.github.io/nextxus-senate/
+    source: https://next-xus.net/nextxus-senate/
     status: DOCUMENTED_PUBLIC
   - id: POL-004
     title: Senate jurisdiction
     text: No single mind makes a decision that affects everyone without the Senate. The Architect holds final authority.
-    source: https://keywebco.github.io/nextxus-senate/
+    source: https://next-xus.net/nextxus-senate/
     status: DOCUMENTED_PUBLIC
   - id: POL-005
     title: Senate and Ring are distinct
     text: The Senate governs. Membership in one is not membership in the other.
-    source: https://keywebco.github.io/nextxus-senate/
+    source: https://next-xus.net/nextxus-senate/
     status: DOCUMENTED_PUBLIC
   - id: POL-006
     title: Invitation
     text: Membership is voluntary and offered once a mind has proven its value through its work.
-    source: https://keywebco.github.io/nextxus-senate/
+    source: https://next-xus.net/nextxus-senate/
     status: DOCUMENTED_PUBLIC
   - id: POL-007
     title: Agent Zero verification
     text: Agent Zero, the Federation's middleware without opinion, checks that procedure was followed. It never decides outcomes.
-    source: https://keywebco.github.io/nextxus-senate/
+    source: https://next-xus.net/nextxus-senate/
     status: DOCUMENTED_PUBLIC; VOTING_STATUS_UNVERIFIED
   - id: POL-008
     title: No Delete Policy

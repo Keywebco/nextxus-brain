@@ -1,14 +1,13 @@
 # Federation uptime, latest check
 
-Checked at 8:38 PM Central on Saturday, November 28.
+Checked at 11:11 AM Central on Tuesday, December 8.
 
-All 10 Federation sites and servers answered.
+All 9 Federation sites and servers answered.
 
 ## Everything checked
 
 - next-xus.net: answering.
 - next-xus.org: answering.
-- next-xus.com: answering.
 - next-xus.info: answering.
 - next-xus.biz: answering.
 - the Ring of 12 server: answering.

@@ -1,6 +1,6 @@
 name: Federation health check
 
-# Runs on GitHub's own workers, so it keeps working if Emergent or Render lapse.
+# Runs on GitHub's own workers, so it keeps working if Render lapses.
 # Every 4 hours. Writes LATTICE/reports/health.md. Opens ONE issue when something is wrong
 # (and does not open a second while one is still open). Never edits any site.
 

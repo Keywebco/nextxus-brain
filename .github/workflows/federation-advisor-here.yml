@@ -1,0 +1,37 @@
+name: Federation advisor (this repo)
+
+# Runs the builder/advisor loop on nextxus-brain's own pull requests.
+# Runs on pull_request (GitHub blocks pull_request_target on public repos
+# since 2026-12-02). The advisor scripts always come from nextxus-brain main,
+# never from the PR, and only read the diff through the API; PR code is never
+# run. PRs from forks get no write token and are never auto-merged.
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, ready_for_review]
+  schedule:
+    - cron: '23 */2 * * *'
+  workflow_dispatch:
+    inputs:
+      pr_number:
+        description: 'PR number (blank = all open PRs)'
+        required: false
+        default: ''
+
+permissions:
+  contents: write
+  pull-requests: write
+  issues: write
+  statuses: write
+  pages: write
+
+concurrency:
+  group: federation-advisor-${{ github.event.pull_request.number || inputs.pr_number || 'sweep' }}
+  cancel-in-progress: false
+
+jobs:
+  advise:
+    uses: ./.github/workflows/federation-advisor.yml
+    with:
+      pr_number: ${{ inputs.pr_number || '' }}
+    secrets: inherit

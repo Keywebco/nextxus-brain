@@ -9,7 +9,7 @@ internal_ring: null
 memory_pointer: "Keywebco/nextxus-dispatch/lattice/lattice_state.yaml (shared worker state, not personal memory)"
 runs_on: GitHub Actions workers; voiced Nova AI runtime UNVERIFIED
 target_stack: TO DECIDE
-site_or_url: {url: "https://keywebco.github.io/nextxus-build-nova/", http_code: 200, checked: "2026-10-05"}
+site_or_url: {url: "https://next-xus.net/nextxus-build-nova/", http_code: 200, checked: "2026-10-05"}
 status: product page HTTP 200; actual worker runs and voiced persona UNVERIFIED
 workers: [nova-health, nova-link, nova-dispatch, nova-domain, nova-readability, nova-commerce]
 note: knowledge-scout is in sovereign-knowledge-os; AGENTS.md says several workers not yet wired to lattice.

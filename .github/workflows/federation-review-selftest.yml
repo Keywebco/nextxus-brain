@@ -1,0 +1,39 @@
+name: Federation review self-test
+
+# Checks the builder/advisor loop can reach its models and tokens.
+# Prints only yes/no results; never a key.
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  selftest:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - env:
+          GH_TOKEN: ${{ secrets.BUILD_GITHUB_TOKEN }}
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          DEEPSEEK_API_KEY: ${{ secrets.DEEPSEEK_API_KEY }}
+          MIMO_API_KEY: ${{ secrets.MIMO_API_KEY }}
+        run: |
+          cd federation-review
+          python3 - <<'PY'
+          import llm, gh
+          for n in llm.PROVIDERS:
+              if not llm.available(n):
+                  print(f"{n}: no key set"); continue
+              try:
+                  t = llm.call(n, "Reply with one word.", "Say AGREE.", max_tokens=20)
+                  print(f"{n}: answered ({t.strip()[:20]!r})")
+              except Exception as e:
+                  print(f"{n}: FAILED {e}")
+          try:
+              r = gh.get("/repos/Keywebco/nextxus-blog")
+              print("BUILD_GITHUB_TOKEN push to nextxus-blog:", r.get("permissions", {}).get("push"))
+          except Exception as e:
+              print("BUILD_GITHUB_TOKEN check failed:", str(e)[:120])
+          PY
