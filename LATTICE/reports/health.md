@@ -1,6 +1,6 @@
 # Federation health report
 
-Checked: 2026-12-09 01:57 UTC
+Checked: 2026-12-09 18:04 UTC
 
 36 of 36 checks passed.
 
@@ -8,39 +8,39 @@ Checked: 2026-12-09 01:57 UTC
 
 | Check | Kind | Result | Seconds |
 |---|---|---|---|
-| Commons front door | site | OK | 0.5 |
+| Commons front door | site | OK | 0.4 |
 | Living Library | site | OK | 0.3 |
-| Library data (volume 1) | site | OK | 0.5 |
+| Library data (volume 1) | site | OK | 0.3 |
 | Core page | site | OK | 0.4 |
 | Command page | site | OK | 0.3 |
 | Portal | site | OK | 0.4 |
 | Agent Zero | site | OK | 0.3 |
-| Research hub | site | OK | 0.5 |
-| Recycler | site | OK | 0.4 |
-| Archives | site | OK | 0.6 |
+| Research hub | site | OK | 0.4 |
+| Recycler | site | OK | 0.3 |
+| Archives | site | OK | 0.4 |
 | Senate | site | OK | 0.4 |
-| Chat | site | OK | 0.8 |
+| Chat | site | OK | 0.3 |
 | Tools | site | OK | 0.4 |
-| Blog | site | OK | 0.5 |
-| Process | site | OK | 0.3 |
-| YAML | site | OK | 0.6 |
-| Music | site | OK | 0.5 |
-| Build website | site | OK | 0.6 |
+| Blog | site | OK | 0.3 |
+| Process | site | OK | 0.4 |
+| YAML | site | OK | 0.3 |
+| Music | site | OK | 0.3 |
+| Build website | site | OK | 0.3 |
 | Build Sim | site | OK | 0.3 |
-| Build Nova | site | OK | 0.4 |
+| Build Nova | site | OK | 0.3 |
 | Course hub | site | OK | 0.3 |
-| Roger Keyserling | site | OK | 0.3 |
+| Roger Keyserling | site | OK | 0.2 |
 | Sovereign tools | site | OK | 0.5 |
 | God's Eye | site | OK | 0.2 |
-| Shared Mind (Sim) | site | OK | 0.4 |
-| Ask and council server | server | OK | 0.2 |
-| Command page server (the lock must answer 401 with no key) | server | OK | 0.2 |
-| Sim server | server | OK | 12.2 |
+| Shared Mind (Sim) | site | OK | 0.3 |
+| Ask and council server | server | OK | 0.1 |
+| Command page server (the lock must answer 401 with no key) | server | OK | 0.1 |
+| Sim server | server | OK | 13.2 |
 | Roger Sim server | server | OK | 0.1 |
-| Relay server | server | OK | 0.2 |
+| Relay server | server | OK | 0.1 |
 | Gatekeeper | server | OK | 0.2 |
-| Gumroad: Support the Living Library | money | OK | 0.5 |
-| Gumroad: Scholar's Ledger | money | OK | 0.4 |
+| Gumroad: Support the Living Library | money | OK | 0.8 |
+| Gumroad: Scholar's Ledger | money | OK | 0.3 |
 | Gumroad: Ascendence | money | OK | 0.2 |
 | Gumroad: Gravity of Us | money | OK | 0.2 |
 | Gumroad: Sovereign Token | money | OK | 0.3 |
