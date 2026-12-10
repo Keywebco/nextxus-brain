@@ -6,7 +6,7 @@ id: PROPOSAL-2026-11-25-001
 title: "One title for The Gravity of Us across the store page, products.yaml and the health check"
 date: "2026-11-25"
 timezone: America/Chicago
-status: PROPOSED
+status: DECIDED
 kind: wording_choice
 implements: false
 decision_owner: Roger Keyserling
@@ -33,4 +33,11 @@ options:
     change: "Rename the Gumroad listing and products.yaml to 'The Gravity of Us', and change the health-check phrase to match."
     pro: "Shortest name everywhere. Needs a Gumroad edit, which only Roger can make."
 
-open_question: "Which option, A, B or C? After Roger's word, the matching change goes on its own review branch."
+decision:
+  option: B
+  decided_by: Roger Keyserling
+  date: "2026-12-10"
+  recorded_by: "Chief of Staff, 2026-12-10 (America/Chicago), on Roger's word"
+  ruling: "Option B. The short title 'The Gravity of Us' stays on the store page. The full title 'The Gravity of Us: Complete Poetry Collection' remains the official record in 04-builds/products.yaml and the health check. The subtitle displays under the short name on the store card."
+  pull_request: "Keywebco/nextxus-brain#15 closed as decided, not merged."
+  follow_up: "Showing the subtitle under the short name on the store card in Keywebco/keywebco.github.io store.html goes on its own review branch."
