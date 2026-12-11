@@ -32,6 +32,9 @@ BAD_DOMAIN = re.compile(
     re.I,
 )
 ONRENDER = re.compile(r"https?://[a-z0-9\-]+\.onrender\.com", re.I)
+# Plain-text mentions (no https://) of legacy addresses, e.g. a footer label "nextxus.studio".
+# Same pattern as legacy_guard.py, which also runs as a CI check (legacy-link-guard.yml).
+import legacy_guard  # noqa: E402
 
 
 def _added_lines(patch):
@@ -72,6 +75,13 @@ def check(repo, files, body=""):
                 break
         for m in sorted(set(x.group(0) for x in BAD_DOMAIN.finditer(text))):
             add("change", f"non-Federation site URL {m} in {fn}; use next-xus.net/.org/.info/.biz")
+        if not low.endswith(legacy_guard.BINARY_EXT) and not legacy_guard.exempt(fn):
+            seen = set(x.group(0).lower() for x in BAD_DOMAIN.finditer(text))
+            for line in added:
+                for h in legacy_guard.scan_line(line):
+                    if "onrender.com" not in h.lower() and not any(h.lower() in s_ for s_ in seen):
+                        seen.add(h.lower())
+                        add("change", f"legacy address '{h}' in {fn}; use the matching page on next-xus.net/.org/.info/.biz")
         for m in sorted(set(x.group(0) for x in ONRENDER.finditer(text))):
             if not any(ok in m for ok in CONFIG["allowed_onrender_apis"]):
                 add("note", f"onrender.com URL {m} in {fn}; fine for an API, not for a public site link")
