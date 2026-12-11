@@ -36,4 +36,7 @@ jobs:
       - name: Scan added lines
         run: |
           base="origin/${{ github.event.pull_request.base.ref || 'main' }}"
-          python3 .federation-brain/federation-review/legacy_guard.py --base "$base"
+          script=.federation-brain/federation-review/legacy_guard.py
+          # In nextxus-brain itself, a PR that changes the guard is tested with its own copy.
+          [ -f federation-review/legacy_guard.py ] && script=federation-review/legacy_guard.py
+          python3 "$script" --base "$base"
