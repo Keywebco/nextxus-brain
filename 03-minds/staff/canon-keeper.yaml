@@ -23,3 +23,5 @@ job_path:
   schedule: on request; the automated daily check is Nova-Canon (nova-canon.yml)
 state: 'WORKING as a checker. FACT: last full report 2026-11-20 (stack branch check, clean). The two canon filing PRs (keyhole-creator/nextxus-yaml-database and sovereign-knowledge-os lessons/canon/) were never opened.'
 to_close_the_gap: 'Roger''s answer on the directives home (nextxus-brain or keyhole-creator/nextxus-yaml-database). FACT: the Keywebco token cannot push to keyhole-creator/nextxus-yaml-database (read only).'
+# --- Dated note, 2026-12-11 (Chief of Staff, under Roger's word "Proceed with everything", Dec 11, 2026, 7:21 AM CT). The record above is kept as written on 2026-11-25. ---
+state_2026_12_11: 'WORKING as a checker. FACT: the canon quote reference and gate merged (brain #25, Dec 7) and the invocation spelling was set to "Next-Xus Human Codex" (brain #26). FACT: the official source for the directives is the Cathedral Edition Google Doc; Keywebco/nextxus-yaml labels its migrated directives as a legacy copy, not canon (latest commit 2026-12-10).'

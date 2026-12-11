@@ -24,3 +24,5 @@ job_path:
   schedule: on demand, plus the daily newsletter and email scans
 state: 'WORKING. FACT: active daily. GAP (FACT): 02-senate/command-log/ has only 2026-11-22.md, so the official command log has not been kept since Nov 22.'
 to_close_the_gap: Append a dated command-log file each working day. Roger's yes on the persona text above, then update the bot profile.
+# --- Dated note, 2026-12-11 (Chief of Staff, under Roger's word "Proceed with everything", Dec 11, 2026, 7:21 AM CT). The record above is kept as written on 2026-11-25. ---
+state_2026_12_11: 'WORKING. FACT: merged or closed pull requests today and on Dec 9 and 10 (library #22, course hub #10 to #13, yaml #10, brain #26 and #27). UNKNOWN: whether the daily command-log file is being written; not checked. Persona text: UNKNOWN whether Roger has said yes; not re-checked.'

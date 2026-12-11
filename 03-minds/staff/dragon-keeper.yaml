@@ -23,3 +23,5 @@ job_path:
   schedule: on request
 state: 'WORKING. FACT: building one canonical dragon page on 2026-11-25, working name Vortyx. The dragon''s name (Vortyx, Aether or Draco) is Roger''s open choice.'
 to_close_the_gap: Roger picks the name.
+# --- Dated note, 2026-12-11 (Chief of Staff, under Roger's word "Proceed with everything", Dec 11, 2026, 7:21 AM CT). The record above is kept as written on 2026-11-25. ---
+state_2026_12_11: 'WORKING. FACT: https://next-xus.net/dragon/ answers 200 (checked 2026-12-11) with the Dragons rebuilt Nov 26; the Dragons companion text was corrected today in keywebco.github.io PR #19.'

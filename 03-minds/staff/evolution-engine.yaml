@@ -23,3 +23,5 @@ job_path:
   schedule: Mondays about 1 PM CT
 state: 'WORKING. FACT: proposals-2026-11-23.md written. EE-001 to EE-005 code is now in open pull requests waiting on Roger''s merge word.'
 to_close_the_gap: Roger's merge word per EE pull request.
+# --- Dated note, 2026-12-11 (Chief of Staff, under Roger's word "Proceed with everything", Dec 11, 2026, 7:21 AM CT). The record above is kept as written on 2026-11-25. ---
+state_2026_12_11: 'WORKING. FACT: proposals dated 2026-12-07 exist, and proposal EE-2026-12-07-001 (legacy-link guard) was built on Dec 11 as nextxus-brain PR #30. Roger gave a standing merge rule on Nov 28, so merge words per EE pull request are no longer needed.'
