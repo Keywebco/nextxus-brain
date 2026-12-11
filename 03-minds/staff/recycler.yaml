@@ -23,3 +23,5 @@ job_path:
   schedule: Mondays about 8 AM CT
 state: 'WORKING. FACT: last run 2026-11-23 8:20 AM CT. GAP: digests are never delivered; Roger''s D21 decision on where they go is open.'
 to_close_the_gap: Merge the findings-log PR on nextxus-recycler if Roger agrees, and Roger's D21 destination decision.
+# --- Dated note, 2026-12-11 (Chief of Staff, under Roger's word "Proceed with everything", Dec 11, 2026, 7:21 AM CT). The record above is kept as written on 2026-11-25. ---
+state_2026_12_11: 'WORKING. FACT: Recycler wrote a render-salvage review and a board-entry draft on 2026-12-10 at about 8:07 AM CT. The weekly Monday run is the schedule; the Dec 10 files are an extra salvage review.'

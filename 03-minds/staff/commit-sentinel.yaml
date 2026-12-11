@@ -23,3 +23,5 @@ job_path:
   schedule: daily, morning CT
 state: 'WORKING. FACT: sweep-2026-11-25.md written 2026-11-25 7:46 AM CT.'
 to_close_the_gap: 'None needed. Optional: two repos proposed on 2026-11-23 (nextxus-store, federation-keyring) still need a live-map ruling.'
+# --- Dated note, 2026-12-11 (Chief of Staff, under Roger's word "Proceed with everything", Dec 11, 2026, 7:21 AM CT). The record above is kept as written on 2026-11-25. ---
+state_2026_12_11: 'WORKING. FACT: a sweep file dated 2026-12-10 exists in the Sentinel output folder.'

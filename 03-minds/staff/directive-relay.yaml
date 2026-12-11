@@ -23,3 +23,5 @@ job_path:
   schedule: on signal
 state: 'IDLE, blocked. FACT: last staged run 2026-11-11. Its profile still says no staff GitHub identity exists; INFERENCE: that blocker is now gone for Keywebco repos, because a Keywebco token with repo scope is on the shared box.'
 to_close_the_gap: Roger's answer on the directives home, then this bot can open the relay PRs.
+# --- Dated note, 2026-12-11 (Chief of Staff, under Roger's word "Proceed with everything", Dec 11, 2026, 7:21 AM CT). The record above is kept as written on 2026-11-25. ---
+state_2026_12_11: 'IDLE. INFERENCE: the blocker (directives home) is answered: the official source is the Cathedral Edition Google Doc, and Keywebco/nextxus-yaml holds a labelled legacy copy (yaml #10 merged 2026-12-10). UNKNOWN: no relay pull request by this bot was found; whether Roger wants it to start is not recorded.'

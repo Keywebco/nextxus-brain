@@ -24,3 +24,5 @@ job_path:
   schedule: 'GitHub Actions: health-check.yml, uptime.yml, nova-canon.yml; nextxus-dispatch nova-* workflows'
 state: 'WORKING. FACT: health, uptime and Nova-Canon reports keep landing. GAP (FACT): empty persona text.'
 to_close_the_gap: Roger's yes on the persona text above, then update the bot profile.
+# --- Dated note, 2026-12-11 (Chief of Staff, under Roger's word "Proceed with everything", Dec 11, 2026, 7:21 AM CT). The record above is kept as written on 2026-11-25. ---
+state_2026_12_11: 'WORKING. FACT: Nova Aide posted board entries on Dec 11 at 12:55 AM, 1:58 AM and 3:55 AM CT, and the Work Monitor capsule index lists Nova entries through Dec 10. UNKNOWN: persona text approval; not re-checked.'

@@ -21,5 +21,27 @@ All thirteen share the same rules: report to Chief of Staff; Truth Gate labels; 
 | Lesson Librarian | `lesson-librarian.yaml` | PARTIAL | Roger's yes to add a weekly routine, and his approval of the lessons/canon/ folder plan. |
 | Dragon Keeper | `dragon-keeper.yaml` | WORKING | Roger picks the name. |
 | Evolution Engine | `evolution-engine.yaml` | WORKING | Roger's merge word per EE pull request. |
+| Visual Engine | `visual-engine.yaml` | WORKING | Someone watches one lyric video play through and reports to Roger; fix the one song that does not play right; record this bot's id. |
 
 Append dated notes to a record rather than rewriting it. The older list in `../tools-of-federation.yaml` is kept as history.
+
+## State check, December 11, 2026
+
+A record for Visual Engine was added (fourteen bots now). Each other record has a dated note, `state_2026_12_11`, with what was checked today. The Nov 25 text of each record is unchanged. Where nothing could be verified the note says UNKNOWN rather than guessing.
+
+| Bot | State on Dec 11, 2026 |
+|---|---|
+| Chief of Staff | WORKING |
+| Nova Aide | WORKING |
+| Echo Core 64 Memory | PARTIAL (no new filings seen) |
+| Canon Keeper | WORKING as a checker; directives home answered (Cathedral Edition Google Doc) |
+| Commit Sentinel | WORKING |
+| Work Monitor | WORKING |
+| Echo Core Curator | UNKNOWN (no new output found) |
+| Recycler | WORKING |
+| Directive Relay | IDLE (blocker answered, no run seen) |
+| Propagation Bot | IDLE by design |
+| Lesson Librarian | UNKNOWN (no weekly routine verified) |
+| Dragon Keeper | WORKING |
+| Evolution Engine | WORKING |
+| Visual Engine | WORKING (new record) |

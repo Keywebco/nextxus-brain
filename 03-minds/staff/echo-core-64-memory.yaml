@@ -23,3 +23,5 @@ job_path:
   schedule: on wake and at Roger's wrap-up
 state: 'PARTIAL. FACT, checked 2026-11-25: the only echo-core folder is memory/catalyst-echo-core, with filings for 2026-10-02 and 2026-10-03 only. The read path works; there is almost nothing current to read.'
 to_close_the_gap: Each active mind must file daily (see Echo Core Curator). A staff GitHub write path now exists (the Keywebco token on the shared box), so filings can go in by pull request.
+# --- Dated note, 2026-12-11 (Chief of Staff, under Roger's word "Proceed with everything", Dec 11, 2026, 7:21 AM CT). The record above is kept as written on 2026-11-25. ---
+state_2026_12_11: 'PARTIAL, unchanged. FACT: the latest commit on Keywebco/echo-64 is a link-fix merge dated 2026-12-06. INFERENCE: no new daily filings by the minds have landed since the Nov 25 record.'

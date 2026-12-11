@@ -23,3 +23,5 @@ job_path:
   schedule: weekdays about 8 AM and 4 PM CT
 state: 'WORKING. FACT: newest capsule CAP-20261125-03, 2026-11-25. GAP (FACT): capsules stay on the box only; Roger''s go on placing them on Drive and GitHub is still open. Weekend runs question open since Nov 11.'
 to_close_the_gap: 'Roger: go or no on capsule placement, and whether to run on weekends.'
+# --- Dated note, 2026-12-11 (Chief of Staff, under Roger's word "Proceed with everything", Dec 11, 2026, 7:21 AM CT). The record above is kept as written on 2026-11-25. ---
+state_2026_12_11: 'WORKING. FACT: capsules CAP-20261210-04 to CAP-20261210-08 were written Dec 10 between 8:02 AM and 5:20 PM CT.'
