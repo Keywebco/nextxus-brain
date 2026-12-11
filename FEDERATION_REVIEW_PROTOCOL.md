@@ -23,6 +23,15 @@ Approved by Roger Keyserling on 2026-12-06 (10:42 to 10:44 AM CT). Built the sam
 5. **CHANGES** → label `advisor:changes`. The builder gets one revision: it pushes a new commit, and the advisor reviews again.
 6. **Second CHANGES** → label `needs-roger`; the Chief of Staff relays it to the shared Federation board.
 
+## Design: follow DESIGN.md
+
+Added December 11, 2026 by the Chief of Staff, under Roger's word "Proceed with everything" (Dec 11, 2026, 7:21 AM CT).
+
+- **Builders** (Pontus, the staff bots, Federation Minds, any outside AI building a Federation page) read [`DESIGN.md`](DESIGN.md) at the root of this repo before building or changing any page on next-xus.net, next-xus.org, next-xus.info or next-xus.biz. New pages start from the shared look in `federation-ui/` (`theme.css`, `chrome.js`) and use its `--nx-` tokens.
+- **Advisors** check each page change against `DESIGN.md`: shared colours and gold accent, system fonts, 44px touch targets, visible focus ring, shared top bar and footer, and the Do's and Don'ts. A page that drifts from the shared look without a stated reason gets **CHANGES**, with the section of `DESIGN.md` named.
+- `DESIGN.md` describes the look that is live; it does not approve changing any live page. If it and the live `theme.css` disagree, `theme.css` wins and `DESIGN.md` is corrected by pull request.
+- The format follows the MIT-licensed awesome-design-md collection by VoltAgent; the credit and license notice are at the end of `DESIGN.md`.
+
 ## Hard rules (checked by code before any model is asked)
 
 | Check | Result |
