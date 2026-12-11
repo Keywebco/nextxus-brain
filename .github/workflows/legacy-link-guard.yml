@@ -1,0 +1,42 @@
+name: Legacy-link guard
+
+# Fails a pull request that adds a legacy Federation address: unhyphenated
+# nextxus.* domains, next-xus.com, Emergent hosts, or an onrender.com host that is
+# not an allowed API backend. Federation sites are next-xus.net, .org, .info, .biz only.
+# Scans only the lines the PR adds. Put "legacy-ok" on a line for a deliberate
+# historical mention. The script always comes from nextxus-brain main.
+#
+# Use in any Keywebco repo (see federation-review/legacy-guard-caller.yml):
+#   uses: Keywebco/nextxus-brain/.github/workflows/legacy-link-guard.yml@main
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened]
+  workflow_call:
+
+permissions:
+  contents: read
+
+jobs:
+  guard:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Check out the pull request
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Fetch the guard script from nextxus-brain main
+        uses: actions/checkout@v4
+        with:
+          repository: Keywebco/nextxus-brain
+          ref: main
+          path: .federation-brain
+          sparse-checkout: federation-review
+      - name: Scan added lines
+        run: |
+          base="origin/${{ github.event.pull_request.base.ref || 'main' }}"
+          script=.federation-brain/federation-review/legacy_guard.py
+          # In nextxus-brain itself, a PR that changes the guard is tested with its own copy.
+          [ -f federation-review/legacy_guard.py ] && script=federation-review/legacy_guard.py
+          python3 "$script" --base "$base"

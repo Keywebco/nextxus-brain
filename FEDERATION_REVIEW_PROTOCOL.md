@@ -42,6 +42,7 @@ Added December 11, 2026 by the Chief of Staff, under Roger's word "Proceed with 
 | Can change paid plans or billing (`render.yaml`, `vercel.json`, billing) or the advisor says it costs money | `needs-roger` |
 | Repo auto-deploys a paid Render service (federation-gatekeeper, roger-sim-api, ring-of-12-api, plexus-relay) | `needs-roger` |
 | Site link outside next-xus.net/.org/.info/.biz (unhyphenated nextxus.*, next-xus.com, Emergent hosts) | CHANGES |
+| The same legacy addresses written as plain text (a footer label, a card caption) | CHANGES, and the `Legacy-link guard` CI check (`federation-review/legacy_guard.py`, reusable from any repo) fails the PR; the word `legacy-ok` on a line allows a deliberate historical mention |
 | Adds Grok / xAI use | CHANGES |
 | Changes a workflow file | advisor may agree; a person (the Chief of Staff, under Roger's standing merge rule) merges: `needs-human-merge` |
 

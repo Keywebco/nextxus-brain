@@ -38,7 +38,8 @@
     "federation-gatekeeper.onrender.com",
     "roger-sim-api",
     "ring-of-12-api",
-    "plexus-relay"
+    "plexus-relay",
+    "nextxus-sim-api"
   ],
   "max_diff_chars": 22000,
   "max_changes_rounds": 2,
@@ -55,5 +56,15 @@
   },
   "central_repos": [
     "Keywebco/nextxus-blog"
+  ],
+  "legacy_guard_exempt_paths": [
+    "(^|/)records/",
+    "(^|/)library/",
+    "(^|/)\\.git/",
+    "(^|/)nextxus-blog/posts/",
+    "^federation-review/(legacy_guard|rules)\\.py$",
+    "^federation-review/config\\.json$",
+    "^\\.github/workflows/legacy-link-guard\\.yml$",
+    "^federation-review/legacy-guard-caller\\.yml$"
   ]
 }
