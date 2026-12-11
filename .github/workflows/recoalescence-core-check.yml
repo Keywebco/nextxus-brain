@@ -1,0 +1,39 @@
+name: Recoalescence core-block check
+
+# Reports whether listed fragments carry the Federation core block.
+# Roger approved this check on 2026-11-28. He has not yet defined the
+# core block itself. This workflow never creates or distributes that
+# block, and it never edits another repository or any sealed file.
+#
+# Until Keywebco/nextxus-brain/FEDERATION-CORE.md exists and contains
+# the marker line, the script prints "core block not yet defined by Roger"
+# plus the missing list, and exits 0 (standby). Once that file is defined,
+# the job fails if a checked public fragment is missing the file, lacks
+# the marker, or does not match the hash.
+#
+# Free GitHub Actions. No extra secrets. The default GITHUB_TOKEN is
+# used only to raise the public API rate limit. It cannot read other
+# private repositories; those are reported as inaccessible.
+
+on:
+  schedule:
+    - cron: '17 12 * * 1'   # weekly, Mondays 12:17 UTC (6:17 AM America/Chicago)
+  workflow_dispatch: {}
+
+permissions:
+  contents: read
+
+concurrency:
+  group: recoalescence-core-check
+  cancel-in-progress: false
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: Run the core-block check
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: python3 scripts/check-core-block.py
