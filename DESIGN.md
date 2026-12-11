@@ -300,7 +300,7 @@ Older pages call these `.btn` and `.btn.alt`; they follow the same colours under
 **Skip link** (`.nx-skip`): hidden until focused, then yellow with black bold text at the top left.
 
 ### Footer
-**`footer`** (`.nx-foot`): canvas-deep background, 1px top line, 28px 20px 32px padding. Left: "Next-Xus HumanCodex Federation" and the motto "Truth Before Comfort. Own your code." in italic gold-soft. Right: Living Library, System Directory, Code on GitHub, Contact. Links are link-blue and underlined.
+**`footer`** (`.nx-foot`): canvas-deep background, 1px top line, 28px 20px 32px padding. Left: "Next-Xus HumanCodex Federation" and the motto "Truth Before Comfort. Own your code." in italic gold-soft. Right: Galactic Library, System Directory, Code on GitHub, Contact. Links are link-blue and underlined.
 
 ### Signature components
 - **Media sections** (`media-sections.js`): podcast (Spotify show plus YouTube podcast playlist), our own music player with genre tabs, and the Academia.edu card. Headings gold, sub-headings gold-soft, controls at least 44px, player buttons 52px with a 2px gold outline, selected tabs filled gold.
@@ -353,13 +353,22 @@ Hero display type scales with the viewport (`clamp`). Card rows wrap with flex o
 ### Image behaviour
 Images scale to the container width. Embedded media loads lazily, only when the visitor scrolls near it.
 
+## Buy pop-up (Gumroad)
+
+Buying never leaves the page. Every storefront page that links to a Gumroad product loads one script, `<script src="https://gumroad.com/js/gumroad.js"></script>` (free), which opens Gumroad's own pop-up window over the page when a Gumroad product link is clicked. Rules for builders:
+
+- Keep the buy link a normal link (`<a href="https://<seller>.gumroad.com/l/<product>">`); without JavaScript it opens Gumroad in a new tab, so nothing breaks.
+- Style the link as `button-primary` (gold, 44px minimum height); do not restyle the pop-up itself, it comes from Gumroad.
+- Put the one script tag in the page head. No other pop-up code is needed.
+- Pages already using it: next-xus.net/store.html and the storefront pages at https://next-xus.net/nextxus-unified-storefront/.
+
 ## Known drift (for builders and advisors, December 11, 2026)
 
 These are recorded facts, not approved changes. Fixing them is separate work and needs its own reviewed pull request.
 - The blog (https://next-xus.net/nextxus-blog/), the University (https://next-xus.net/nextxus-ai-course-hub/), the storefront (https://next-xus.net/nextxus-unified-storefront/) and the Dragons page do not load the shared top bar and footer today.
 - The blog, University and storefront keep older palettes, and the storefront and University load Google web fonts.
 - The Dragons page has its own starfield look, which fits its companion theme.
-- The shared footer still links "Living Library"; renaming it "Galactic Library" is on the remaining-work list.
+- The shared footer link and the library page title now read "Galactic Library" (renamed December 11, 2026, under Roger's word "Proceed with everything").
 
 ## Iteration Guide
 
