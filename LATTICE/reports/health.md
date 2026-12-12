@@ -1,49 +1,54 @@
 # Federation health report
 
-Checked: 2026-12-11 05:59 UTC
+Checked: 2026-12-12 01:41 UTC
 
-36 of 36 checks passed.
+34 of 36 checks passed.
+
+## Problems
+
+- **Commons front door** (https://keywebco.github.io/nextxus-humancodex/): missing: The Living Library
+- **Living Library** (https://keywebco.github.io/nextxus-humancodex/library/): missing: Support the Living Library
 
 ## All checks
 
 | Check | Kind | Result | Seconds |
 |---|---|---|---|
-| Commons front door | site | OK | 0.3 |
-| Living Library | site | OK | 0.4 |
+| Commons front door | site | PROBLEM | 0.1 |
+| Living Library | site | PROBLEM | 0.1 |
 | Library data (volume 1) | site | OK | 0.3 |
 | Core page | site | OK | 0.3 |
 | Command page | site | OK | 0.3 |
 | Portal | site | OK | 0.3 |
 | Agent Zero | site | OK | 0.3 |
-| Research hub | site | OK | 0.3 |
+| Research hub | site | OK | 0.4 |
 | Recycler | site | OK | 0.2 |
 | Archives | site | OK | 0.3 |
-| Senate | site | OK | 0.2 |
-| Chat | site | OK | 0.3 |
+| Senate | site | OK | 0.3 |
+| Chat | site | OK | 0.7 |
 | Tools | site | OK | 0.3 |
-| Blog | site | OK | 0.2 |
+| Blog | site | OK | 0.3 |
 | Process | site | OK | 0.3 |
 | YAML | site | OK | 0.4 |
-| Music | site | OK | 0.2 |
-| Build website | site | OK | 0.2 |
+| Music | site | OK | 0.4 |
+| Build website | site | OK | 0.6 |
 | Build Sim | site | OK | 0.2 |
-| Build Nova | site | OK | 0.2 |
+| Build Nova | site | OK | 0.3 |
 | Course hub | site | OK | 0.3 |
-| Roger Keyserling | site | OK | 0.4 |
-| Sovereign tools | site | OK | 0.3 |
-| God's Eye | site | OK | 0.4 |
+| Roger Keyserling | site | OK | 0.3 |
+| Sovereign tools | site | OK | 0.2 |
+| God's Eye | site | OK | 0.3 |
 | Shared Mind (Sim) | site | OK | 0.4 |
 | Ask and council server | server | OK | 0.1 |
 | Command page server (the lock must answer 401 with no key) | server | OK | 0.1 |
-| Sim server | server | OK | 11.1 |
+| Sim server | server | OK | 17.2 |
 | Roger Sim server | server | OK | 0.1 |
 | Relay server | server | OK | 0.1 |
 | Gatekeeper | server | OK | 0.1 |
 | Gumroad: Support the Living Library | money | OK | 0.4 |
 | Gumroad: Scholar's Ledger | money | OK | 0.3 |
-| Gumroad: Ascendence | money | OK | 0.1 |
+| Gumroad: Ascendence | money | OK | 0.2 |
 | Gumroad: Gravity of Us | money | OK | 0.2 |
-| Gumroad: Sovereign Token | money | OK | 0.5 |
+| Gumroad: Sovereign Token | money | OK | 0.3 |
 
 **What the kinds mean:** *site* is a web page that must answer and hold the words it should; *server* is a program that must answer (the command page's lock must answer 401 with no key); *money* is a Gumroad listing that must still be live; *watch only* is a site we monitor but never edit.
 
