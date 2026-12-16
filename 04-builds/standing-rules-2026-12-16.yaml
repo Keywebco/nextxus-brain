@@ -1,0 +1,37 @@
+# Standing rules — Roger-approved 2026-12-16 (proposal item A5)
+# Label: Roger-approved standing rules, recorded 2026-12-16.
+# Evidence basis: academia review records in
+# framework/reviews/2026-12-16-academia-inbox/ (evidence/proposal, not canon;
+# these rules do not rewrite sealed directives).
+
+standing_rules_2026_12_16:
+  approved_by: "Roger Keyserling"
+  approved_date: "2026-12-16"
+  source: "proposal-2026-12-16.md item A5"
+
+  rules:
+    - id: "SR-2026-12-16-1"
+      name: "Time-aware retrieval, never newest-only"
+      rule: >
+        Memory/retrieval features must be time-aware where historical
+        questions matter: select the newest version available by question
+        time, never newest-only. Non-destructive versioning plus time-aware
+        selection preserves answerability of "what did we believe then?"
+      evidence: >
+        12-case correction probe (in-sample, oracle extraction):
+        time-aware 24/24 vs newest-only 12/24, 0/12 historical.
+        Demonstration of mechanics, not a generalization estimate.
+      record: "framework/reviews/2026-12-16-academia-inbox/evaluations/correction-cases/results.md"
+
+    - id: "SR-2026-12-16-2"
+      name: "Synergy-test standard for symbiosis claims"
+      rule: >
+        Any symbiosis/augmentation claim must be backed by human-only vs
+        AI-only vs combined-system comparison, or labeled aspiration.
+        Dialogue richness or satisfaction alone does not establish synergy.
+      evidence: >
+        Landscape memo 2026-12-11: MIT meta-analysis of 106 experiments
+        (Vaccaro et al. 2024) found combined human-AI performance on
+        average worse than the better partner alone (mean synergy
+        g=-0.23, 95% CI -0.39 to -0.07).
+      record: "framework/reviews/2026-12-16-academia-inbox/landscape/landscape_memo.md"
