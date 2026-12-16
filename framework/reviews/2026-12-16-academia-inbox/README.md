@@ -3,9 +3,11 @@
 **Status: evidence / proposal records. NOT canon.** Filed 2026-12-16 under
 Roger-approved proposal groups A/B/C (items A1, A5, C1, C5 filing, C6 filing,
 C8 filing). Nothing here rewrites sealed canon, renumbers directives, or
-deletes anything. YAML status entries:
-`04-builds/academia-review-2026-12-16.yaml` and
-`04-builds/standing-rules-2026-12-16.yaml`.
+deletes anything. YAML status entries: `status.yaml` in this directory (beside records
+until D-items close and final official copy settles — Roger YAML order
+Dec 16: YAML is the mind, unfinished evidence stays out) and
+`04-builds/standing-rules-2026-12-16.yaml` (Roger-approved final rules
+belong in the mind).
 
 ## Contents
 - `discrepancy-register.md` — D01–D13, public pages vs sealed canon
