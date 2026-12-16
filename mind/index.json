@@ -1,0 +1,200 @@
+{
+ "generated_from": "mind/index.yaml",
+ "index": {
+  "ledger": {
+   "path": "mind/ledger/ledger.jsonl",
+   "rule": "append-only evolutionary steps; amend never delete"
+  },
+  "mind": {
+   "created": "2026-12-16",
+   "home_repo": "Keywebco/nextxus-brain",
+   "name": "NextXus Clean Mind",
+   "schema_version": 1,
+   "status": "M0 scaffold, draft for Roger + second-eye gate"
+  },
+  "sections": {
+   "canon": {
+    "records": [
+     "NX-CANON-directives-seal"
+    ]
+   },
+   "evidence": {
+    "records": []
+   },
+   "library": {
+    "records": []
+   },
+   "products": {
+    "records": [
+     "NX-PRODUCTS-catalog"
+    ]
+   },
+   "rules": {
+    "records": [
+     "NX-RULES-standing-2026-12-16"
+    ]
+   },
+   "status": {
+    "records": [
+     "NX-STATUS-academia-review-2026-12-16"
+    ]
+   },
+   "system": {
+    "records": []
+   }
+  },
+  "seed": {
+   "path": "mind/seed/seed.yaml",
+   "redundancy": "seed copies in mirrors; any mirror seed regrows the mind",
+   "regenerator": "mind/seed/seed.py",
+   "sha256": "d08df2e66b37ff916f7e38c8f41b67115c9b23d768b45f2794cb80d44daea901"
+  },
+  "verifiers": {
+   "behavior": "self-actuating on PR/push/schedule; report only, never auto-repair",
+   "ci": ".github/workflows/mind-verify.yml",
+   "script": "mind/verify.py"
+  }
+ },
+ "records": {
+  "NX-CANON-directives-seal": {
+   "evolution": {
+    "actor": "Pontus (Regent)",
+    "change": "create",
+    "date": "2026-12-16",
+    "ledger_ref": "LEDGER-0001",
+    "reason": "M0 seed record from settled official copy verified live 2026-12-16",
+    "step": 1
+   },
+   "id": "NX-CANON-directives-seal",
+   "kind": "directives",
+   "owner": "Pontus (Regent)",
+   "source": {
+    "commit": "5281c7cb86f6ae825098aac3f39aea6e52a52d07",
+    "path": "00-immutable/SEAL.yaml",
+    "repo": "Keywebco/nextxus-brain",
+    "sha256": "637ea379f77c6d23d55163d4fa991b1c4769484fee8991c040510e4e35fed303",
+    "url": "https://github.com/Keywebco/nextxus-brain/blob/5281c7cb86f6ae825098aac3f39aea6e52a52d07/00-immutable/SEAL.yaml"
+   },
+   "status": "canon",
+   "summary": "Sealed fingerprints of foundational directives; seal proves consistency with recorded seal.",
+   "superseded_by": null,
+   "supersedes": [],
+   "tags": [
+    "m0-seed"
+   ],
+   "title": "Directives seal (DIR-000 + 73)",
+   "updated": "2026-12-16",
+   "variation_notes": [],
+   "verifier": {
+    "last_verified": "2026-12-16",
+    "method": "sha256",
+    "result": "pass"
+   }
+  },
+  "NX-PRODUCTS-catalog": {
+   "evolution": {
+    "actor": "Pontus (Regent)",
+    "change": "create",
+    "date": "2026-12-16",
+    "ledger_ref": "LEDGER-0001",
+    "reason": "M0 seed record from settled official copy verified live 2026-12-16",
+    "step": 1
+   },
+   "id": "NX-PRODUCTS-catalog",
+   "kind": "products",
+   "owner": "Pontus (Regent)",
+   "source": {
+    "commit": "5281c7cb86f6ae825098aac3f39aea6e52a52d07",
+    "path": "04-builds/products.yaml",
+    "repo": "Keywebco/nextxus-brain",
+    "sha256": "61006e3e96f674a500eacb7999c66683a5e4d57b7ac986f9bb6bc70304bdd4e5",
+    "url": "https://github.com/Keywebco/nextxus-brain/blob/5281c7cb86f6ae825098aac3f39aea6e52a52d07/04-builds/products.yaml"
+   },
+   "status": "official",
+   "summary": "Store build reads this; Gumroad is source of truth for products, this is the Federation index copy.",
+   "superseded_by": null,
+   "supersedes": [],
+   "tags": [
+    "m0-seed"
+   ],
+   "title": "Product catalog pointer",
+   "updated": "2026-12-16",
+   "variation_notes": [],
+   "verifier": {
+    "last_verified": "2026-12-16",
+    "method": "sha256",
+    "result": "pass"
+   }
+  },
+  "NX-RULES-standing-2026-12-16": {
+   "evolution": {
+    "actor": "Pontus (Regent)",
+    "change": "create",
+    "date": "2026-12-16",
+    "ledger_ref": "LEDGER-0001",
+    "reason": "M0 seed record from settled official copy verified live 2026-12-16",
+    "step": 1
+   },
+   "id": "NX-RULES-standing-2026-12-16",
+   "kind": "rules",
+   "owner": "Pontus (Regent)",
+   "source": {
+    "commit": "5281c7cb86f6ae825098aac3f39aea6e52a52d07",
+    "path": "04-builds/standing-rules-2026-12-16.yaml",
+    "repo": "Keywebco/nextxus-brain",
+    "sha256": "a4813d91da390f6aa302147f34cd1843bedd3b1aac615b634a7d0cdd2875501b",
+    "url": "https://github.com/Keywebco/nextxus-brain/blob/5281c7cb86f6ae825098aac3f39aea6e52a52d07/04-builds/standing-rules-2026-12-16.yaml"
+   },
+   "status": "official",
+   "summary": "Time-aware retrieval never newest-only; synergy-test standard. Roger-approved final rules belong in the mind.",
+   "superseded_by": null,
+   "supersedes": [],
+   "tags": [
+    "m0-seed"
+   ],
+   "title": "Standing rules 2026-12-16 (Roger-approved)",
+   "updated": "2026-12-16",
+   "variation_notes": [],
+   "verifier": {
+    "last_verified": "2026-12-16",
+    "method": "sha256",
+    "result": "pass"
+   }
+  },
+  "NX-STATUS-academia-review-2026-12-16": {
+   "evolution": {
+    "actor": "Pontus (Regent)",
+    "change": "create",
+    "date": "2026-12-16",
+    "ledger_ref": "LEDGER-0001",
+    "reason": "M0 seed record from settled official copy verified live 2026-12-16",
+    "step": 1
+   },
+   "id": "NX-STATUS-academia-review-2026-12-16",
+   "kind": "status",
+   "owner": "Pontus (Regent)",
+   "source": {
+    "commit": "5281c7cb86f6ae825098aac3f39aea6e52a52d07",
+    "path": "framework/reviews/2026-12-16-academia-inbox/status.yaml",
+    "repo": "Keywebco/nextxus-brain",
+    "sha256": "1de1b8ca1dd5d520aa9f31097f4833c7fbc2988f5b6efcbf4f0bb0d153afb137",
+    "url": "https://github.com/Keywebco/nextxus-brain/blob/5281c7cb86f6ae825098aac3f39aea6e52a52d07/framework/reviews/2026-12-16-academia-inbox/status.yaml"
+   },
+   "status": "evidence",
+   "summary": "Pointer only; unfinished evidence stays beside records until D-items close. Status index, not content.",
+   "superseded_by": null,
+   "supersedes": [],
+   "tags": [
+    "m0-seed"
+   ],
+   "title": "Academia review status D01-D13 (evidence, not canon)",
+   "updated": "2026-12-16",
+   "variation_notes": [],
+   "verifier": {
+    "last_verified": "2026-12-16",
+    "method": "sha256",
+    "result": "pass"
+   }
+  }
+ }
+}

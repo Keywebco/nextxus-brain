@@ -1,0 +1,28 @@
+id: NX-PRODUCTS-catalog
+kind: products
+title: "Product catalog pointer"
+status: official
+summary: "Store build reads this; Gumroad is source of truth for products, this is the Federation index copy."
+source:
+  repo: "Keywebco/nextxus-brain"
+  path: "04-builds/products.yaml"
+  commit: "5281c7cb86f6ae825098aac3f39aea6e52a52d07"
+  sha256: "61006e3e96f674a500eacb7999c66683a5e4d57b7ac986f9bb6bc70304bdd4e5"
+  url: "https://github.com/Keywebco/nextxus-brain/blob/5281c7cb86f6ae825098aac3f39aea6e52a52d07/04-builds/products.yaml"
+variation_notes: []
+supersedes: []
+superseded_by: null
+evolution:
+  step: 1
+  change: create
+  reason: "M0 seed record from settled official copy verified live 2026-12-16"
+  actor: "Pontus (Regent)"
+  date: "2026-12-16"
+  ledger_ref: "LEDGER-0001"
+verifier:
+  method: sha256
+  last_verified: "2026-12-16"
+  result: pass
+tags: [m0-seed]
+updated: "2026-12-16"
+owner: "Pontus (Regent)"

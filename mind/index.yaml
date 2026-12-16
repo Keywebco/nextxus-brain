@@ -1,0 +1,35 @@
+# Clean mind index — single entry point. Sites/agents read this URL.
+# YAML is the mind: settled official copies only, pointers never copies.
+mind:
+  name: "NextXus Clean Mind"
+  schema_version: 1
+  created: "2026-12-16"
+  home_repo: "Keywebco/nextxus-brain"
+  status: "M0 scaffold, draft for Roger + second-eye gate"
+seed:
+  path: "mind/seed/seed.yaml"
+  sha256: "d08df2e66b37ff916f7e38c8f41b67115c9b23d768b45f2794cb80d44daea901"
+  regenerator: "mind/seed/seed.py"
+  redundancy: "seed copies in mirrors; any mirror seed regrows the mind"
+sections:
+  canon:
+    records: [NX-CANON-directives-seal]
+  rules:
+    records: [NX-RULES-standing-2026-12-16]
+  status:
+    records: [NX-STATUS-academia-review-2026-12-16]
+  products:
+    records: [NX-PRODUCTS-catalog]
+  library:
+    records: []
+  system:
+    records: []
+  evidence:
+    records: []
+verifiers:
+  script: "mind/verify.py"
+  ci: ".github/workflows/mind-verify.yml"
+  behavior: "self-actuating on PR/push/schedule; report only, never auto-repair"
+ledger:
+  path: "mind/ledger/ledger.jsonl"
+  rule: "append-only evolutionary steps; amend never delete"

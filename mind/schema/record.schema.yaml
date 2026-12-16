@@ -1,0 +1,48 @@
+# Record schema — clean mind, schema_version 1
+# Contract every mind/records/*.yaml must satisfy. verify.py enforces it.
+schema_version: 1
+record:
+  required:
+    - id            # stable, unique, never reused: NX-<section>-<slug>
+    - kind          # directives | rules | status | products | library | system | evidence
+    - title
+    - status        # canon | official | evidence | proposal
+    - source        # pointer to the one official original
+    - evolution
+    - verifier
+  fields:
+    id: {type: string, pattern: "^NX-[A-Z]+-[a-z0-9-]+$"}
+    kind: {type: string}
+    title: {type: string}
+    status: {enum: [canon, official, evidence, proposal]}
+    summary: {type: string, note: "meaning/index only, never content copy"}
+    source:
+      required: [repo, path, commit, sha256]
+      repo: {type: string, example: "Keywebco/nextxus-brain"}
+      path: {type: string}
+      commit: {type: string, note: "commit at which sha256 was verified"}
+      sha256: {type: string, pattern: "^[0-9a-f]{64}$"}
+      url: {type: string, optional: true}
+    variation_notes:
+      type: list
+      note: "duplicate-order variations noted in final copy; empty if none"
+      items: {fields: [noted, against, resolution]}
+    supersedes: {type: list, items: record-id}
+    superseded_by: {type: [string, null]}
+    evolution:
+      required: [step, change, reason, actor, date, ledger_ref]
+      step: {type: integer, note: "monotonic per record chain"}
+      change: {enum: [create, amend, supersede, retire, regrow]}
+      reason: {type: string}
+      actor: {type: string}
+      date: {type: string, format: date}
+      ledger_ref: {type: string, note: "ledger entry id"}
+    verifier:
+      required: [method, last_verified, result]
+      method: {enum: [sha256, seal, manual, ci]}
+      last_verified: {type: string, format: date}
+      result: {enum: [pass, drift, missing, unchecked]}
+      next_due: {type: string, format: date, optional: true}
+    tags: {type: list}
+    updated: {type: string, format: date}
+    owner: {type: string}
