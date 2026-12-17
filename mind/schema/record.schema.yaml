@@ -1,0 +1,66 @@
+# Record schema — clean mind, schema_version 1
+# Contract every mind/records/*.yaml must satisfy. verify.py enforces ALL of it:
+# closed key set, required keys, types, enums, patterns, real dates, provenance,
+# ledger_ref resolution. YAML outside the constrained grammar is rejected.
+schema_version: 1
+record:
+  required:
+    - id            # stable, unique, never reused: NX-<section>-<slug>
+    - kind          # directives | rules | status | products | library | system | evidence
+    - title
+    - status        # canon | official | evidence | proposal
+    - source        # pointer to the one official original
+    - evolution
+    - verifier
+  fields:
+    id: {type: string, pattern: "^NX-[A-Z]+-[a-z0-9-]+$"}
+    kind: {enum: [directives, rules, status, products, library, system, evidence]}
+    title: {type: string}
+    status: {enum: [canon, official, evidence, proposal]}
+    summary: {type: string, note: "meaning/index only, never content copy"}
+    source:
+      required: [repo, path, commit, sha256]
+      repo: {type: string, example: "Keywebco/nextxus-brain"}
+      path: {type: string}
+      commit: {type: string, pattern: "^[0-9a-f]{40}$", note: "pinned commit; placeholder all-same-char rejected; in git checkout commit+blob verified"}
+      sha256: {type: string, pattern: "^[0-9a-f]{64}$"}
+      url: {type: string, optional: true}
+    variation_notes:
+      type: list
+      note: "duplicate-order variations noted in final copy; empty if none"
+      items: {fields: [noted, against, resolution]}
+    supersedes: {type: list, items: record-id}
+    superseded_by: {type: [string, null]}
+    evolution:
+      required: [step, change, reason, actor, date, ledger_ref]
+      step: {type: integer, note: "monotonic per record chain"}
+      change: {enum: [create, amend, supersede, retire, regrow]}
+      ledger_ref_rule: "must resolve to a ledger entry listing this record"
+      reason: {type: string}
+      actor: {type: string}
+      date: {type: string, format: date}
+      ledger_ref: {type: string, note: "ledger entry id"}
+    verifier:
+      required: [method, last_verified, result]
+      method: {enum: [sha256, seal, manual, ci]}
+      last_verified: {type: string, format: date}
+      result: {enum: [pass, drift, missing, unchecked], note: "anything but pass fails verification"}
+      next_due: {type: string, format: date, optional: true}
+    tags: {type: list}
+    updated: {type: string, format: date}
+    owner: {type: string}
+
+ledger_entry:
+  required: [seq, id, date, change, reason, actor, records, prev_hash, entry_hash]
+  seq: {type: integer, note: "1..n monotonic, equals position"}
+  id: {pattern: "^LEDGER-[0-9]{4}$", note: "equals LEDGER-<seq>"}
+  prev_hash: {type: string, note: "previous entry_hash; genesis is 64 zeros"}
+  entry_hash: {type: string, note: "sha256 of canonical JSON of entry without entry_hash"}
+  checkpoint: "index.yaml ledger.entries + ledger.head_hash updated on every append"
+index:
+  verifiers.ci_status: {enum: [installed, manual-template-not-installed], note: "must match reality; verified"}
+seed:
+  seed_version: 2
+  embeds: [full records, full ledger history + head, index snapshot]
+  regenerator_templates: [README.md, schema, verify.py, build_json_twin.py, ci template]
+  rule: "seed drift from live mind fails verification; regrow refuses non-empty/live target"

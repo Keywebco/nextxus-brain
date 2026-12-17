@@ -1,0 +1,28 @@
+id: NX-RULES-standing-2026-12-16
+kind: rules
+title: "Standing rules 2026-12-16 (Roger-approved)"
+status: official
+summary: "Time-aware retrieval never newest-only; synergy-test standard. Roger-approved final rules belong in the mind."
+source:
+  repo: "Keywebco/nextxus-brain"
+  path: "04-builds/standing-rules-2026-12-16.yaml"
+  commit: "5281c7cb86f6ae825098aac3f39aea6e52a52d07"
+  sha256: "a4813d91da390f6aa302147f34cd1843bedd3b1aac615b634a7d0cdd2875501b"
+  url: "https://github.com/Keywebco/nextxus-brain/blob/5281c7cb86f6ae825098aac3f39aea6e52a52d07/04-builds/standing-rules-2026-12-16.yaml"
+variation_notes: []
+supersedes: []
+superseded_by: null
+evolution:
+  step: 1
+  change: create
+  reason: "M0 seed record from settled official copy verified live 2026-12-16"
+  actor: "Pontus (Regent)"
+  date: "2026-12-16"
+  ledger_ref: "LEDGER-0001"
+verifier:
+  method: sha256
+  last_verified: "2026-12-16"
+  result: pass
+tags: [m0-seed]
+updated: "2026-12-16"
+owner: "Pontus (Regent)"

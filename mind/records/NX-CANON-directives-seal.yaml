@@ -1,0 +1,28 @@
+id: NX-CANON-directives-seal
+kind: directives
+title: "Directives seal (DIR-000 + 73)"
+status: canon
+summary: "Sealed fingerprints of foundational directives; seal proves consistency with recorded seal."
+source:
+  repo: "Keywebco/nextxus-brain"
+  path: "00-immutable/SEAL.yaml"
+  commit: "5281c7cb86f6ae825098aac3f39aea6e52a52d07"
+  sha256: "637ea379f77c6d23d55163d4fa991b1c4769484fee8991c040510e4e35fed303"
+  url: "https://github.com/Keywebco/nextxus-brain/blob/5281c7cb86f6ae825098aac3f39aea6e52a52d07/00-immutable/SEAL.yaml"
+variation_notes: []
+supersedes: []
+superseded_by: null
+evolution:
+  step: 1
+  change: create
+  reason: "M0 seed record from settled official copy verified live 2026-12-16"
+  actor: "Pontus (Regent)"
+  date: "2026-12-16"
+  ledger_ref: "LEDGER-0001"
+verifier:
+  method: sha256
+  last_verified: "2026-12-16"
+  result: pass
+tags: [m0-seed]
+updated: "2026-12-16"
+owner: "Pontus (Regent)"
