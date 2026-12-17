@@ -554,6 +554,7 @@ def main(argv=None):
         failures.append("index ledger checkpoint head_hash != ledger head "
                         "(ledger rewritten/forged or checkpoint stale)")
 
+    seed_meta = index.get("seed") or {}
     # External anchor checkpoint (outside this repo/branch): the anchored
     # ledger prefix must still exist exactly. Coordinated rewrite of
     # ledger+index+seed inside the branch fails here.
@@ -587,8 +588,10 @@ def main(argv=None):
         if a_entries == len(ledger) and a_seed.get("sha256") not in (None, seed_meta.get("sha256")):
             failures.append("ANCHOR MISMATCH: anchor seed sha256 != index seed sha256 "
                             "at same ledger length")
+        if a_entries == len(ledger) and a_seed.get("regenerator_sha256") not in (None, seed_meta.get("regenerator_sha256")):
+            failures.append("ANCHOR MISMATCH: anchor regenerator sha256 != index "
+                            "regenerator sha256 at same ledger length")
 
-    seed_meta = index.get("seed") or {}
     seed_path = os.path.join(mind, "seed", "seed.yaml")
     seed_py_path = os.path.join(mind, "seed", "seed.py")
     for label, path, key in (("seed.yaml", seed_path, "sha256"),
