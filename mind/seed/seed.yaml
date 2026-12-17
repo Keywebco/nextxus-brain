@@ -30,7 +30,7 @@ index_snapshot:
   schema_version: 1
   created: "2026-12-16"
   home_repo: "Keywebco/nextxus-brain"
-  status: "M0 scaffold, draft for Roger + second-eye gate"
+  status: "M0 scaffold merged 2026-12-16 (PR #36, merge 774f9e2); scaffold not cutover, M1 gaps queued"
   sections:
     canon: [NX-CANON-directives-seal]
     rules: [NX-RULES-standing-2026-12-16]
