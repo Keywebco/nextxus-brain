@@ -30,15 +30,17 @@ Checks (any failure exits 1 with a specific diagnosis):
   entry_hash over canonical JSON, dates non-decreasing, record refs
   resolve. Deletion/rewrite/reorder/forgery breaks chain/checkpoint.
   Limit: coordinated rewrite of ledger+index+seed together is not
-  detectable inside the branch; needs an external anchor (mirror
-  checkpoint, protected branch, commit history);
+  detectable inside the branch alone; --anchor-file <checkpoint.yaml>
+  checks the anchored ledger prefix against an external checkpoint
+  (Keywebco/nextxus-archives mind-anchor/, append-only checkpoints).
+  Entries after the checkpoint are anchored at the next checkpoint;
 - seed fidelity: seed.yaml embedded records/index/ledger match the
   live mind (ledger exact prefix; regrow may append), seed.py embedded
   templates hash-match live README/schema/verifier/twin/CI template,
   so regrowth cannot silently lose history or restore stale code.
 
 Usage: python3 mind/verify.py [--report] [--root <repo-root>]
-       [--mind <mind-dir>] [--require-git]
+       [--mind <mind-dir>] [--require-git] [--anchor-file <yaml>]
 """
 import ast, base64, datetime, hashlib, json, os, re, subprocess, sys, zlib
 
@@ -480,7 +482,7 @@ def check_record(rid, rec, ctx, failures, warnings):
 def main(argv=None):
     argv = list(sys.argv[1:] if argv is None else argv)
     require_git = "--require-git" in argv
-    root = mind = None
+    root = mind = anchor_file = None
     i = 0
     while i < len(argv):
         a = argv[i]
@@ -490,6 +492,8 @@ def main(argv=None):
             root = os.path.abspath(argv[i + 1]); i += 2
         elif a == "--mind" and i + 1 < len(argv):
             mind = os.path.abspath(argv[i + 1]); i += 2
+        elif a == "--anchor-file" and i + 1 < len(argv):
+            anchor_file = os.path.abspath(argv[i + 1]); i += 2
         else:
             print(f"unknown argument: {a}")
             return 2
@@ -549,6 +553,40 @@ def main(argv=None):
     if led_meta.get("head_hash") != head:
         failures.append("index ledger checkpoint head_hash != ledger head "
                         "(ledger rewritten/forged or checkpoint stale)")
+
+    # External anchor checkpoint (outside this repo/branch): the anchored
+    # ledger prefix must still exist exactly. Coordinated rewrite of
+    # ledger+index+seed inside the branch fails here.
+    anchor_meta = index.get("anchor") or {}
+    if anchor_meta:
+        for f in ("repo", "path", "checkpoint_date", "ledger_entries", "ledger_head"):
+            if f not in anchor_meta:
+                failures.append(f"index anchor.{f} missing")
+        if anchor_meta.get("repo") == home_repo:
+            failures.append("index anchor.repo must be outside the mind repo")
+    if anchor_file is not None:
+        anchor = load_yaml_file(anchor_file, failures, "anchor checkpoint") or {}
+        a_led = anchor.get("ledger") or {}
+        a_entries, a_head = a_led.get("entries"), a_led.get("head_hash")
+        if not isinstance(a_entries, int) or isinstance(a_entries, bool) or a_entries < 1:
+            failures.append(f"anchor ledger.entries bad: {a_entries!r}")
+        elif a_entries > len(ledger):
+            failures.append(f"anchor checkpoint entries={a_entries} > live ledger "
+                            f"{len(ledger)} (anchored history deleted/truncated)")
+        elif not isinstance(a_head, str) or not SHA_RE.match(a_head):
+            failures.append("anchor ledger.head_hash malformed")
+        elif ledger[a_entries - 1]["entry_hash"] != a_head:
+            failures.append("ANCHOR MISMATCH: anchored ledger prefix head "
+                            f"{a_head[:12]} != live entry {a_entries} head "
+                            f"{ledger[a_entries - 1]['entry_hash'][:12]} "
+                            "(coordinated rewrite of anchored history?)")
+        a_mind = anchor.get("mind") or {}
+        if a_mind.get("repo") not in (None, home_repo):
+            failures.append(f"anchor mind.repo {a_mind.get('repo')!r} != {home_repo!r}")
+        a_seed = anchor.get("seed") or {}
+        if a_entries == len(ledger) and a_seed.get("sha256") not in (None, seed_meta.get("sha256")):
+            failures.append("ANCHOR MISMATCH: anchor seed sha256 != index seed sha256 "
+                            "at same ledger length")
 
     seed_meta = index.get("seed") or {}
     seed_path = os.path.join(mind, "seed", "seed.yaml")
