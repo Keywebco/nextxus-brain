@@ -1,0 +1,28 @@
+name: mind-verify
+on:
+  pull_request:
+    paths: ["mind/**", ".github/workflows/mind-verify.yml"]
+  push:
+    paths: ["mind/**"]
+  schedule:
+    - cron: "17 6 * * 1"
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0  # pinned-commit/blob provenance check needs history
+      - name: Fetch external anchor checkpoint (nextxus-archives)
+        run: curl -fsSL https://raw.githubusercontent.com/Keywebco/nextxus-archives/main/mind-anchor/anchor-2026-12-16.yaml -o /tmp/mind-anchor.yaml
+      - name: Mind verification (self-actuating only once installed)
+        run: python3 mind/verify.py --report --require-git --anchor-file /tmp/mind-anchor.yaml
+      - name: Seed check
+        run: python3 mind/seed/seed.py --check
+      - name: M1 acceptance tests (mutation + delete-and-regrow)
+        run: python3 -m unittest discover -s mind/tests -v
+
+# INSTALL NOTE: GitHub App lacks workflows permission (403 on tree create, 2026-12-16).
+# Builder/Roger: copy this file to .github/workflows/mind-verify.yml to activate CI.
+# Until then verify.py + seed.py are MANUAL. Do not claim self-actuation.
+# After installing: flip index.yaml verifiers.ci_status to installed (ledgered).
