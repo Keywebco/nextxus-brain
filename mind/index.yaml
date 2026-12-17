@@ -5,10 +5,10 @@ mind:
   schema_version: 1
   created: "2026-12-16"
   home_repo: "Keywebco/nextxus-brain"
-  status: "M0 scaffold, draft for Roger + second-eye gate"
+  status: "M0 scaffold merged 2026-12-16 (PR #36, merge 774f9e2); scaffold not cutover, M1 gaps queued"
 seed:
   path: "mind/seed/seed.yaml"
-  sha256: "47a5d182080e1dbee832feaee443e4cefc73cc238cdd60452da197a51c6bb8a6"
+  sha256: "ac729d45851c123c31943dbd1dfa4446fdde83ed76ae95fdf7d408a16467ae48"
   regenerator: "mind/seed/seed.py"
   regenerator_sha256: "d908c3c413bf80cb83e4a048fdd392e7774c129e0bde735b2d6b5199e2fa1c22"
   redundancy: "seed directory mirrored; any mirror seed regrows the mind"
@@ -35,5 +35,5 @@ verifiers:
 ledger:
   path: "mind/ledger/ledger.jsonl"
   rule: "append-only hash-chained evolutionary steps; amend never delete; update checkpoint on every append"
-  entries: 2
-  head_hash: "973b1af39f4bc986df71bef53617141100a0e820b34759bb2027caa3bf4f0522"
+  entries: 3
+  head_hash: "8fedc37d4fbe9c6f3d464890979a97e123b585e8bf3c0978f4323a2afdedaaa3"
