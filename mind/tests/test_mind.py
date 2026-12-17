@@ -232,6 +232,36 @@ class MindAcceptance(unittest.TestCase):
                          "ci_status: installed")
         self.assert_fails(repo, "claims CI installed")
 
+    def test_external_anchor_prefix_and_tamper(self):
+        repo = self.copy()
+        anchor = os.path.join(os.path.dirname(repo), "anchor.yaml")
+        head = json.loads(open(os.path.join(
+            repo, "mind/ledger/ledger.jsonl")).readlines()[-1])["entry_hash"]
+        entries = len([l for l in open(os.path.join(
+            repo, "mind/ledger/ledger.jsonl")) if l.strip()])
+        def write_anchor(h):
+            open(anchor, "w").write(
+                "anchor_version: 1\n"
+                'checkpoint_date: "2026-12-16"\n'
+                "mind:\n"
+                '  repo: "Keywebco/nextxus-brain"\n'
+                "ledger:\n"
+                f"  entries: {entries}\n"
+                f'  head_hash: "{h}"\n')
+        def verify_anchor():
+            return run([sys.executable, os.path.join(repo, "mind/verify.py"),
+                        "--report", "--root", repo, "--mind",
+                        os.path.join(repo, "mind"), "--require-git",
+                        "--anchor-file", anchor])
+        write_anchor(head)
+        rc, out = verify_anchor()
+        self.assertEqual(rc, 0, out)
+        write_anchor("0" * 64)
+        rc, out = verify_anchor()
+        self.assertEqual(rc, 1, out)
+        self.assertIn("ANCHOR MISMATCH", out)
+
+
     def test_regrow_fresh_dir_passes_and_preserves(self):
         repo = self.copy()
         dest = os.path.join(os.path.dirname(repo), "regrown-mind")

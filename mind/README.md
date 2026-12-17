@@ -151,3 +151,17 @@ M0 scaffold (this) → M1 records from settled official copies → M2 pointer
 cutover one reader at a time, old paths keep working → M3 freeze+label old
 databases → M4 keyhole-creator reference removal after proving nothing
 reads them → M5 quarterly hash-drift audit.
+
+## External anchor (M1, 2026-12-16)
+
+Checkpoint `mind-anchor/anchor-2026-12-16.yaml` in
+`Keywebco/nextxus-archives` (PR #5, merge e82f0fb) pins, outside this
+repository, ledger entries=3, head `8fedc37d...`, and the M0 seed /
+regenerator hashes at brain commit `8f51ab0`. Run the verifier with
+`--anchor-file <checkpoint.yaml>`; CI fetches the checkpoint raw from
+nextxus-archives. The anchored ledger prefix must remain exact —
+a coordinated rewrite of ledger+index+seed inside this branch fails
+against the anchor. New checkpoints are new files, never edits;
+entries after a checkpoint are anchored at the next checkpoint.
+No reader cutover has happened; scaffold claims stay honestly labeled
+until CI is installed and acceptance tests pass in CI.

@@ -5,12 +5,12 @@ mind:
   schema_version: 1
   created: "2026-12-16"
   home_repo: "Keywebco/nextxus-brain"
-  status: "M0 scaffold merged 2026-12-16 (PR #36, merge 774f9e2); scaffold not cutover, M1 gaps queued"
+  status: "M1 anchor+CI-attempt 2026-12-16; scaffold not cutover, no reader pointer moved"
 seed:
   path: "mind/seed/seed.yaml"
-  sha256: "ac729d45851c123c31943dbd1dfa4446fdde83ed76ae95fdf7d408a16467ae48"
+  sha256: "f87d5fab5707e3d041bec4aac355cea230471178e1667d3c30d3f246cdab5ec5"
   regenerator: "mind/seed/seed.py"
-  regenerator_sha256: "d908c3c413bf80cb83e4a048fdd392e7774c129e0bde735b2d6b5199e2fa1c22"
+  regenerator_sha256: "07a9dc1ecde7f7fb46edced0e7d2d2bd5c0e542e687e6cca1c8b0ca18d09c1b0"
   redundancy: "seed directory mirrored; any mirror seed regrows the mind"
 sections:
   canon:
@@ -35,5 +35,12 @@ verifiers:
 ledger:
   path: "mind/ledger/ledger.jsonl"
   rule: "append-only hash-chained evolutionary steps; amend never delete; update checkpoint on every append"
-  entries: 3
-  head_hash: "8fedc37d4fbe9c6f3d464890979a97e123b585e8bf3c0978f4323a2afdedaaa3"
+  entries: 5
+  head_hash: "134d398dab7db5b3751792cd7b5f99a0621422e5447c336916747855874dba9c"
+anchor:
+  repo: "Keywebco/nextxus-archives"
+  path: "mind-anchor/anchor-2026-12-16.yaml"
+  checkpoint_date: "2026-12-16"
+  ledger_entries: 3
+  ledger_head: "8fedc37d4fbe9c6f3d464890979a97e123b585e8bf3c0978f4323a2afdedaaa3"
+  rule: "external checkpoint; anchored ledger prefix must remain exact; append new checkpoints, never edit old"
