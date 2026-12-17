@@ -1,7 +1,9 @@
-# Seed of the clean mind — regrowth kernel. No secrets, no answer keys.
-# If the mind is corrupted and must be replaced, this seed regrows it
-# from official-copy pointers. Mirror freely: redundancy, not duplication.
-seed_version: 1
+# Seed of the clean mind — regrowth kernel, seed_version 2.
+# Embeds FULL records + FULL ledger history + index snapshot (pointers/hashes
+# only; no content copies, no secrets, no Astris gold). Mirror the whole seed
+# directory (seed.yaml + seed.py). verify.py fails if this seed drifts from
+# the live mind, so regrowth cannot silently lose records or history.
+seed_version: 2
 created: "2026-12-16"
 created_by: "Pontus (Regent), Roger direction 2026-12-16"
 home_repo: "Keywebco/nextxus-brain"
@@ -12,60 +14,158 @@ laws:
   - "Pointers and hashes, never content copies"
   - "Duplicate order: check twice, note variation, superior becomes original"
   - "Status explicit: canon/official/evidence/proposal"
-  - "Self-actuating verifiers report drift loudly, never edit silently"
-  - "Evolutionary steps ledgered append-only; amend never delete"
+  - "Verifier is MANUAL with workflow template until CI installed; never claim self-actuation early; report drift loudly, never edit silently"
+  - "Evolutionary steps ledgered append-only hash-chained; amend never delete"
   - "No secrets, no Astris gold; pin + location only"
 record_schema:
   required: [id, kind, title, status, source, evolution, verifier]
   status_enum: [canon, official, evidence, proposal]
+  kind_enum: [directives, rules, status, products, library, system, evidence]
   source_required: [repo, path, commit, sha256]
   evolution_required: [step, change, reason, actor, date, ledger_ref]
   verifier_required: [method, last_verified, result]
-index_skeleton:
-  sections: [canon, rules, status, products, library, system, evidence]
-verifier_spec:
-  checks:
-    - schema fields present, status valid, id pattern
-    - duplicate IDs
-    - index completeness both directions
-    - hash drift and stale pointers for in-repo sources
-    - seed hash matches index
-    - ledger JSONL shape
-  runs: "CI on PR/push touching mind/**, weekly schedule"
-  behavior: "report only, exit nonzero on failure, never auto-repair"
-regeneration:
-  instructions:
-    - "Freeze corrupted mind as evidence; do not repair in place"
-    - "Run seed.py --check against official copies; name drift/missing"
-    - "Run seed.py --regrow <fresh-dir>; records regenerate from pointers"
-    - "Hash mismatch flags record; never silently accept"
-    - "Diff regrown vs frozen; variation noted in final copy"
-    - "Cut over by pointer; old mind frozen archive, labeled, kept"
-    - "Ledger the replacement with reason and evidence"
-  redundancy: "seed copies in mirrors of nextxus-brain; any mirror seed regrows"
+  verifier_result_enum: [pass, drift, missing, unchecked]
+index_snapshot:
+  name: "NextXus Clean Mind"
+  schema_version: 1
+  created: "2026-12-16"
+  home_repo: "Keywebco/nextxus-brain"
+  status: "M0 scaffold, draft for Roger + second-eye gate"
+  sections:
+    canon: [NX-CANON-directives-seal]
+    rules: [NX-RULES-standing-2026-12-16]
+    status: [NX-STATUS-academia-review-2026-12-16]
+    products: [NX-PRODUCTS-catalog]
+    library: []
+    system: []
+    evidence: []
+ledger_head: "973b1af39f4bc986df71bef53617141100a0e820b34759bb2027caa3bf4f0522"
+seed_ledger:
+  - "{\"seq\": 1, \"id\": \"LEDGER-0001\", \"date\": \"2026-12-16\", \"change\": \"create\", \"reason\": \"M0 clean mind scaffold; Roger direction: sophisticated well-indexed mind with self-actuating verifiers, evolutionary steps, seed regrowth; probably last mind Roger is around for\", \"actor\": \"Pontus (Regent)\", \"records\": [\"NX-CANON-directives-seal\", \"NX-RULES-standing-2026-12-16\", \"NX-STATUS-academia-review-2026-12-16\", \"NX-PRODUCTS-catalog\"], \"seed_sha256\": \"d08df2e66b37ff916f7e38c8f41b67115c9b23d768b45f2794cb80d44daea901\", \"source_commit\": \"5281c7cb86f6ae825098aac3f39aea6e52a52d07\", \"prev_hash\": \"0000000000000000000000000000000000000000000000000000000000000000\", \"entry_hash\": \"52208341ee2d9ae684e27ac8702d43b148f2a08d8f72920458dbf6532b8de7f4\"}"
+  - "{\"seq\": 2, \"id\": \"LEDGER-0002\", \"date\": \"2026-12-16\", \"change\": \"amend\", \"reason\": \"second-eye fixes before merge gate: strict schema/provenance verifier, hash-chained ledger with index checkpoint, full seed regrowth with fresh-directory guard, honest manual-CI labeling (workflow template not installed), mutation + delete-and-regrow acceptance tests\", \"actor\": \"Pontus (Regent)\", \"records\": [\"NX-CANON-directives-seal\", \"NX-RULES-standing-2026-12-16\", \"NX-STATUS-academia-review-2026-12-16\", \"NX-PRODUCTS-catalog\"], \"prev_hash\": \"52208341ee2d9ae684e27ac8702d43b148f2a08d8f72920458dbf6532b8de7f4\", \"entry_hash\": \"973b1af39f4bc986df71bef53617141100a0e820b34759bb2027caa3bf4f0522\"}"
 seed_records:
   - id: NX-CANON-directives-seal
     kind: directives
     title: "Directives seal (DIR-000 + 73)"
     status: canon
-    path: "00-immutable/SEAL.yaml"
-    sha256: "637ea379f77c6d23d55163d4fa991b1c4769484fee8991c040510e4e35fed303"
+    summary: "Sealed fingerprints of foundational directives; seal proves consistency with recorded seal."
+    source:
+      repo: "Keywebco/nextxus-brain"
+      path: "00-immutable/SEAL.yaml"
+      commit: "5281c7cb86f6ae825098aac3f39aea6e52a52d07"
+      sha256: "637ea379f77c6d23d55163d4fa991b1c4769484fee8991c040510e4e35fed303"
+      url: "https://github.com/Keywebco/nextxus-brain/blob/5281c7cb86f6ae825098aac3f39aea6e52a52d07/00-immutable/SEAL.yaml"
+    variation_notes: []
+    supersedes: []
+    superseded_by: null
+    evolution:
+      step: 1
+      change: create
+      reason: "M0 seed record from settled official copy verified live 2026-12-16"
+      actor: "Pontus (Regent)"
+      date: "2026-12-16"
+      ledger_ref: "LEDGER-0001"
+    verifier:
+      method: sha256
+      last_verified: "2026-12-16"
+      result: pass
+    tags: [m0-seed]
+    updated: "2026-12-16"
+    owner: "Pontus (Regent)"
   - id: NX-RULES-standing-2026-12-16
     kind: rules
     title: "Standing rules 2026-12-16 (Roger-approved)"
     status: official
-    path: "04-builds/standing-rules-2026-12-16.yaml"
-    sha256: "a4813d91da390f6aa302147f34cd1843bedd3b1aac615b634a7d0cdd2875501b"
+    summary: "Time-aware retrieval never newest-only; synergy-test standard. Roger-approved final rules belong in the mind."
+    source:
+      repo: "Keywebco/nextxus-brain"
+      path: "04-builds/standing-rules-2026-12-16.yaml"
+      commit: "5281c7cb86f6ae825098aac3f39aea6e52a52d07"
+      sha256: "a4813d91da390f6aa302147f34cd1843bedd3b1aac615b634a7d0cdd2875501b"
+      url: "https://github.com/Keywebco/nextxus-brain/blob/5281c7cb86f6ae825098aac3f39aea6e52a52d07/04-builds/standing-rules-2026-12-16.yaml"
+    variation_notes: []
+    supersedes: []
+    superseded_by: null
+    evolution:
+      step: 1
+      change: create
+      reason: "M0 seed record from settled official copy verified live 2026-12-16"
+      actor: "Pontus (Regent)"
+      date: "2026-12-16"
+      ledger_ref: "LEDGER-0001"
+    verifier:
+      method: sha256
+      last_verified: "2026-12-16"
+      result: pass
+    tags: [m0-seed]
+    updated: "2026-12-16"
+    owner: "Pontus (Regent)"
   - id: NX-STATUS-academia-review-2026-12-16
     kind: status
     title: "Academia review status D01-D13 (evidence, not canon)"
     status: evidence
-    path: "framework/reviews/2026-12-16-academia-inbox/status.yaml"
-    sha256: "1de1b8ca1dd5d520aa9f31097f4833c7fbc2988f5b6efcbf4f0bb0d153afb137"
+    summary: "Pointer only; unfinished evidence stays beside records until D-items close. Status index, not content."
+    source:
+      repo: "Keywebco/nextxus-brain"
+      path: "framework/reviews/2026-12-16-academia-inbox/status.yaml"
+      commit: "5281c7cb86f6ae825098aac3f39aea6e52a52d07"
+      sha256: "1de1b8ca1dd5d520aa9f31097f4833c7fbc2988f5b6efcbf4f0bb0d153afb137"
+      url: "https://github.com/Keywebco/nextxus-brain/blob/5281c7cb86f6ae825098aac3f39aea6e52a52d07/framework/reviews/2026-12-16-academia-inbox/status.yaml"
+    variation_notes: []
+    supersedes: []
+    superseded_by: null
+    evolution:
+      step: 1
+      change: create
+      reason: "M0 seed record from settled official copy verified live 2026-12-16"
+      actor: "Pontus (Regent)"
+      date: "2026-12-16"
+      ledger_ref: "LEDGER-0001"
+    verifier:
+      method: sha256
+      last_verified: "2026-12-16"
+      result: pass
+    tags: [m0-seed]
+    updated: "2026-12-16"
+    owner: "Pontus (Regent)"
   - id: NX-PRODUCTS-catalog
     kind: products
     title: "Product catalog pointer"
     status: official
-    path: "04-builds/products.yaml"
-    sha256: "61006e3e96f674a500eacb7999c66683a5e4d57b7ac986f9bb6bc70304bdd4e5"
+    summary: "Store build reads this; Gumroad is source of truth for products, this is the Federation index copy."
+    source:
+      repo: "Keywebco/nextxus-brain"
+      path: "04-builds/products.yaml"
+      commit: "5281c7cb86f6ae825098aac3f39aea6e52a52d07"
+      sha256: "61006e3e96f674a500eacb7999c66683a5e4d57b7ac986f9bb6bc70304bdd4e5"
+      url: "https://github.com/Keywebco/nextxus-brain/blob/5281c7cb86f6ae825098aac3f39aea6e52a52d07/04-builds/products.yaml"
+    variation_notes: []
+    supersedes: []
+    superseded_by: null
+    evolution:
+      step: 1
+      change: create
+      reason: "M0 seed record from settled official copy verified live 2026-12-16"
+      actor: "Pontus (Regent)"
+      date: "2026-12-16"
+      ledger_ref: "LEDGER-0001"
+    verifier:
+      method: sha256
+      last_verified: "2026-12-16"
+      result: pass
+    tags: [m0-seed]
+    updated: "2026-12-16"
+    owner: "Pontus (Regent)"
+regeneration:
+  instructions:
+    - "Freeze corrupted mind as evidence; do not repair in place"
+    - "Run seed.py --check --source-root <repo>; name drift/missing"
+    - "Run seed.py --regrow <fresh-dir> --source-root <repo>; refuses non-empty/live target"
+    - "Verify regrown candidate end-to-end (verify.py --mind <fresh-dir> --root <repo> --require-git); refuse promotion on any failure"
+    - "Diff regrown vs frozen; variation noted in final copy"
+    - "Cut over by pointer only on Roger/Regent authorization; old mind frozen archive, labeled, kept"
+    - "Regrow appends its own ledger entry; history is preserved, never overwritten"
+  redundancy: "seed directory copies in mirrors of nextxus-brain; any mirror seed regrows; compare ledger_head across mirrors"
+  not_recoverable: "official copies themselves, and records added after last seed regeneration (verify.py fails on stale seed)"
+  authorization: "Roger, or Regent under the directives; never the seed alone"
 source_commit: "5281c7cb86f6ae825098aac3f39aea6e52a52d07"

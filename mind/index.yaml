@@ -8,9 +8,10 @@ mind:
   status: "M0 scaffold, draft for Roger + second-eye gate"
 seed:
   path: "mind/seed/seed.yaml"
-  sha256: "d08df2e66b37ff916f7e38c8f41b67115c9b23d768b45f2794cb80d44daea901"
+  sha256: "47a5d182080e1dbee832feaee443e4cefc73cc238cdd60452da197a51c6bb8a6"
   regenerator: "mind/seed/seed.py"
-  redundancy: "seed copies in mirrors; any mirror seed regrows the mind"
+  regenerator_sha256: "d908c3c413bf80cb83e4a048fdd392e7774c129e0bde735b2d6b5199e2fa1c22"
+  redundancy: "seed directory mirrored; any mirror seed regrows the mind"
 sections:
   canon:
     records: [NX-CANON-directives-seal]
@@ -28,8 +29,11 @@ sections:
     records: []
 verifiers:
   script: "mind/verify.py"
-  ci: ".github/workflows/mind-verify.yml"
-  behavior: "self-actuating on PR/push/schedule; report only, never auto-repair"
+  ci_template: "mind/ci/mind-verify.workflow.yml"
+  ci_status: manual-template-not-installed
+  behavior: "manual verifier with workflow template; NOT self-actuating until installed at .github/workflows/mind-verify.yml; report only, never auto-repair"
 ledger:
   path: "mind/ledger/ledger.jsonl"
-  rule: "append-only evolutionary steps; amend never delete"
+  rule: "append-only hash-chained evolutionary steps; amend never delete; update checkpoint on every append"
+  entries: 2
+  head_hash: "973b1af39f4bc986df71bef53617141100a0e820b34759bb2027caa3bf4f0522"

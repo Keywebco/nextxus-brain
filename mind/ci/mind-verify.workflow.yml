@@ -11,11 +11,14 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Self-actuating mind verification
-        run: python3 mind/verify.py --report
+        with:
+          fetch-depth: 0  # pinned-commit/blob provenance check needs history
+      - name: Mind verification (self-actuating only once installed)
+        run: python3 mind/verify.py --report --require-git
       - name: Seed check
         run: python3 mind/seed/seed.py --check
 
 # INSTALL NOTE: GitHub App lacks workflows permission (403 on tree create, 2026-12-16).
 # Builder/Roger: copy this file to .github/workflows/mind-verify.yml to activate CI.
-# Until then verify.py + seed.py run manually / by bots on schedule.
+# Until then verify.py + seed.py are MANUAL. Do not claim self-actuation.
+# After installing: flip index.yaml verifiers.ci_status to installed (ledgered).
