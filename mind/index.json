@@ -10,8 +10,8 @@
    "rule": "external checkpoint; anchored ledger prefix must remain exact; append new checkpoints, never edit old"
   },
   "ledger": {
-   "entries": 6,
-   "head_hash": "1093f18d2e56d2d9f3e532e5d41720f090c7cd9e616a9204347d4d04df34cf85",
+   "entries": 7,
+   "head_hash": "dfb322d14af82caa1e5a7786a7307d295b4a5dd719183f8a6a5024ecc5ec70dc",
    "path": "mind/ledger/ledger.jsonl",
    "rule": "append-only hash-chained evolutionary steps; amend never delete; update checkpoint on every append"
   },
@@ -57,12 +57,12 @@
    "path": "mind/seed/seed.yaml",
    "redundancy": "seed directory mirrored; any mirror seed regrows the mind",
    "regenerator": "mind/seed/seed.py",
-   "regenerator_sha256": "07a9dc1ecde7f7fb46edced0e7d2d2bd5c0e542e687e6cca1c8b0ca18d09c1b0",
-   "sha256": "c3cc6357c086bd0987d0ae0b5a92515dd557208b44896cf81d76923cf2ad0e61"
+   "regenerator_sha256": "87a5a70af8ecb2ea125a1b163e85095fde291246667daa11d171665db473ab18",
+   "sha256": "88598845f7889e4a992a1722b81253424a000984ce7868bdd77ecf03e55c9365"
   },
   "verifiers": {
-   "behavior": "manual verifier with workflow template; NOT self-actuating until installed at .github/workflows/mind-verify.yml; report only, never auto-repair",
-   "ci_status": "manual-template-not-installed",
+   "behavior": "CI workflow installed at .github/workflows/mind-verify.yml; runs on PR/push for mind/** and weekly; report only, never auto-repair",
+   "ci_status": "installed",
    "ci_template": "mind/ci/mind-verify.workflow.yml",
    "script": "mind/verify.py"
   }
