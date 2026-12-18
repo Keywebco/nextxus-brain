@@ -24,6 +24,12 @@ def run(cmd, cwd=None):
     return r.returncode, r.stdout + r.stderr
 
 
+def regrow_date(repo):
+    """Regrow entry date must not go backwards vs the last ledger entry."""
+    with open(os.path.join(repo, "mind/ledger/ledger.jsonl")) as f:
+        return max(["2026-12-16"] + [json.loads(l)["date"] for l in f if l.strip()])
+
+
 def build_fixture(base):
     """Sandbox git repo: official-copy stubs + mind pinned to them."""
     repo = os.path.join(base, "repo")
@@ -44,6 +50,12 @@ def build_fixture(base):
     run(["git", "-C", repo, "config", "user.email", "test@example.invalid"])
     run(["git", "-C", repo, "config", "user.name", "Mind Test"])
     run(["git", "-C", repo, "add", "-A", "--", "00-immutable", "04-builds", "framework"])
+    # repo-level CI workflow lives outside mind/; copy it so the fixture
+    # reflects reality (index ci_status must match workflow presence)
+    wf = os.path.join(os.path.dirname(MIND), ".github", "workflows", "mind-verify.yml")
+    if os.path.isfile(wf):
+        os.makedirs(os.path.join(repo, ".github", "workflows"), exist_ok=True)
+        shutil.copy2(wf, os.path.join(repo, ".github", "workflows", "mind-verify.yml"))
     rc, out = run(["git", "-C", repo, "commit", "-qm", "official copies"])
     assert rc == 0, out
     rc, pinned = run(["git", "-C", repo, "rev-parse", "HEAD"])
@@ -227,10 +239,18 @@ class MindAcceptance(unittest.TestCase):
 
     def test_ci_installed_lie_fails(self):
         repo = self.copy()
-        self.mutate_file(repo, "mind/index.yaml",
-                         "ci_status: manual-template-not-installed",
-                         "ci_status: installed")
-        self.assert_fails(repo, "claims CI installed")
+        # a CI claim that contradicts reality must fail, in either direction
+        idx = open(os.path.join(repo, "mind/index.yaml")).read()
+        if "ci_status: installed" in idx:
+            self.mutate_file(repo, "mind/index.yaml",
+                             "ci_status: installed",
+                             "ci_status: manual-template-not-installed")
+            self.assert_fails(repo, "still claims manual")
+        else:
+            self.mutate_file(repo, "mind/index.yaml",
+                             "ci_status: manual-template-not-installed",
+                             "ci_status: installed")
+            self.assert_fails(repo, "claims CI installed")
 
     def test_external_anchor_prefix_and_tamper(self):
         repo = self.copy()
@@ -268,7 +288,7 @@ class MindAcceptance(unittest.TestCase):
         rc, out = run([sys.executable,
                        os.path.join(repo, "mind/seed/seed.py"),
                        "--regrow", dest, "--source-root", repo,
-                       "--date", "2026-12-16"])
+                       "--date", regrow_date(repo)])
         self.assertEqual(rc, 0, out)
         for rel in ("index.yaml", "index.json", "README.md", "verify.py",
                     "build_json_twin.py", "schema/record.schema.yaml",
