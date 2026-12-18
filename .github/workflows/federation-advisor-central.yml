@@ -34,7 +34,9 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          sparse-checkout: federation-review
+          sparse-checkout: |
+            federation-review
+            canon
       - name: Review
         env:
           GH_TOKEN: ${{ secrets.BUILD_GITHUB_TOKEN }}
