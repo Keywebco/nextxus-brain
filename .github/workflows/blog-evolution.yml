@@ -34,7 +34,9 @@ jobs:
       - uses: actions/checkout@v4
         with:
           path: fedbrain
-          sparse-checkout: federation-review
+          sparse-checkout: |
+            federation-review
+            canon
       - uses: actions/checkout@v4
         with:
           repository: Keywebco/nextxus-blog
