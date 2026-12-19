@@ -1,6 +1,6 @@
 # Federation health report
 
-Checked: 2026-12-19 14:24 UTC
+Checked: 2026-12-19 19:54 UTC
 
 34 of 36 checks passed.
 
@@ -13,39 +13,39 @@ Checked: 2026-12-19 14:24 UTC
 
 | Check | Kind | Result | Seconds |
 |---|---|---|---|
-| Commons front door | site | PROBLEM | 0.0 |
-| Living Library | site | PROBLEM | 0.0 |
-| Library data (volume 1) | site | OK | 0.1 |
-| Core page | site | OK | 0.1 |
-| Command page | site | OK | 0.1 |
-| Portal | site | OK | 0.1 |
-| Agent Zero | site | OK | 0.1 |
-| Research hub | site | OK | 0.2 |
-| Recycler | site | OK | 0.1 |
-| Archives | site | OK | 0.1 |
-| Senate | site | OK | 0.1 |
-| Chat | site | OK | 0.1 |
-| Tools | site | OK | 0.1 |
-| Blog | site | OK | 0.1 |
-| Process | site | OK | 0.1 |
-| YAML | site | OK | 0.1 |
-| Music | site | OK | 0.1 |
-| Build website | site | OK | 0.1 |
-| Build Sim | site | OK | 0.1 |
-| Build Nova | site | OK | 0.1 |
-| Course hub | site | OK | 0.1 |
-| Roger Keyserling | site | OK | 0.1 |
-| Sovereign tools | site | OK | 0.1 |
-| God's Eye | site | OK | 0.1 |
-| Shared Mind (Sim) | site | OK | 0.1 |
+| Commons front door | site | PROBLEM | 0.1 |
+| Living Library | site | PROBLEM | 0.1 |
+| Library data (volume 1) | site | OK | 0.3 |
+| Core page | site | OK | 0.3 |
+| Command page | site | OK | 0.2 |
+| Portal | site | OK | 0.4 |
+| Agent Zero | site | OK | 0.3 |
+| Research hub | site | OK | 0.3 |
+| Recycler | site | OK | 0.3 |
+| Archives | site | OK | 0.2 |
+| Senate | site | OK | 0.2 |
+| Chat | site | OK | 0.3 |
+| Tools | site | OK | 0.3 |
+| Blog | site | OK | 0.3 |
+| Process | site | OK | 0.2 |
+| YAML | site | OK | 0.2 |
+| Music | site | OK | 0.3 |
+| Build website | site | OK | 0.3 |
+| Build Sim | site | OK | 0.2 |
+| Build Nova | site | OK | 0.2 |
+| Course hub | site | OK | 0.3 |
+| Roger Keyserling | site | OK | 0.2 |
+| Sovereign tools | site | OK | 0.3 |
+| God's Eye | site | OK | 0.2 |
+| Shared Mind (Sim) | site | OK | 0.2 |
 | Ask and council server | server | OK | 0.1 |
-| Command page server (the lock must answer 401 with no key) | server | OK | 0.2 |
-| Sim server | server | OK | 14.5 |
-| Roger Sim server | server | OK | 0.1 |
+| Command page server (the lock must answer 401 with no key) | server | OK | 0.1 |
+| Sim server | server | OK | 12.1 |
+| Roger Sim server | server | OK | 0.2 |
 | Relay server | server | OK | 0.1 |
-| Gatekeeper | server | OK | 0.2 |
-| Gumroad: Support the Living Library | money | OK | 0.5 |
-| Gumroad: Scholar's Ledger | money | OK | 0.2 |
+| Gatekeeper | server | OK | 0.1 |
+| Gumroad: Support the Living Library | money | OK | 0.4 |
+| Gumroad: Scholar's Ledger | money | OK | 0.3 |
 | Gumroad: Ascendence | money | OK | 0.1 |
 | Gumroad: Gravity of Us | money | OK | 0.1 |
 | Gumroad: Sovereign Token | money | OK | 0.2 |
