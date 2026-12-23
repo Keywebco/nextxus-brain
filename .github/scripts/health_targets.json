@@ -7,7 +7,7 @@
   "tries": 2,
   "wait": 20,
   "must": [
-   "The Living Library",
+   "The Galactic Library",
    "The Federation's tools",
    "Meet <b>Astris"
   ],
@@ -25,7 +25,7 @@
   "wait": 20,
   "must": [
    "Ask Astris",
-   "Support the Living Library",
+   "The Galactic Library",
    "astris-intro.mp4"
   ],
   "forbid": [
