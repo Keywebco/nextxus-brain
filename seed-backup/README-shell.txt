@@ -1,1 +1,4 @@
-NHCF Shell v1 Dec 24, 2026. Single offline HTML. Click seal opens seed. Working doors, AI footer bar, Federation/Web search, token calculator set prices only, divisions filter, local provenance log, export/import seed, print, big text. Proposal/seed, not canon. Homepage untouched.
+NHCF Shell v2 — Dec 24, 2026
+Basic everything to grow a Federation. Single offline HTML, click seal opens seed.
+Working modules, no placeholders. Proposal/seed, not canon.
+Open nhcf-shell.html in any browser. No external dependencies for core; doors/search/AI links need internet.
