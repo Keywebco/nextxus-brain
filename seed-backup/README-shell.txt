@@ -1,0 +1,1 @@
+NHCF Shell v1 Dec 24, 2026. Single offline HTML. Click seal opens seed. Working doors, AI footer bar, Federation/Web search, token calculator set prices only, divisions filter, local provenance log, export/import seed, print, big text. Proposal/seed, not canon. Homepage untouched.
