@@ -1,6 +1,6 @@
 # Federation health report
 
-Checked: 2026-12-24 11:44 UTC
+Checked: 2026-12-24 18:58 UTC
 
 36 of 36 checks passed.
 
@@ -9,37 +9,37 @@ Checked: 2026-12-24 11:44 UTC
 | Check | Kind | Result | Seconds |
 |---|---|---|---|
 | Commons front door | site | OK | 0.3 |
-| Living Library | site | OK | 0.3 |
-| Library data (volume 1) | site | OK | 0.3 |
-| Core page | site | OK | 0.3 |
+| Living Library | site | OK | 0.2 |
+| Library data (volume 1) | site | OK | 0.2 |
+| Core page | site | OK | 0.2 |
 | Command page | site | OK | 0.2 |
-| Portal | site | OK | 0.3 |
-| Agent Zero | site | OK | 0.3 |
-| Research hub | site | OK | 0.3 |
+| Portal | site | OK | 0.4 |
+| Agent Zero | site | OK | 0.2 |
+| Research hub | site | OK | 0.2 |
 | Recycler | site | OK | 0.3 |
-| Archives | site | OK | 0.4 |
-| Senate | site | OK | 0.2 |
+| Archives | site | OK | 0.2 |
+| Senate | site | OK | 0.3 |
 | Chat | site | OK | 0.3 |
-| Tools | site | OK | 0.2 |
+| Tools | site | OK | 0.3 |
 | Blog | site | OK | 0.3 |
 | Process | site | OK | 0.3 |
-| YAML | site | OK | 0.3 |
+| YAML | site | OK | 0.2 |
 | Music | site | OK | 0.3 |
 | Build website | site | OK | 0.3 |
-| Build Sim | site | OK | 0.3 |
-| Build Nova | site | OK | 0.3 |
-| Course hub | site | OK | 0.5 |
-| Roger Keyserling | site | OK | 0.3 |
-| Sovereign tools | site | OK | 0.3 |
+| Build Sim | site | OK | 0.2 |
+| Build Nova | site | OK | 0.2 |
+| Course hub | site | OK | 0.3 |
+| Roger Keyserling | site | OK | 0.2 |
+| Sovereign tools | site | OK | 0.2 |
 | God's Eye | site | OK | 0.3 |
-| Shared Mind (Sim) | site | OK | 0.3 |
+| Shared Mind (Sim) | site | OK | 0.2 |
 | Ask and council server | server | OK | 0.2 |
-| Command page server (the lock must answer 401 with no key) | server | OK | 0.3 |
-| Sim server | server | OK | 11.3 |
-| Roger Sim server | server | OK | 0.3 |
-| Relay server | server | OK | 0.2 |
-| Gatekeeper | server | OK | 0.3 |
-| Gumroad: Support the Living Library | money | OK | 0.4 |
+| Command page server (the lock must answer 401 with no key) | server | OK | 0.1 |
+| Sim server | server | OK | 12.2 |
+| Roger Sim server | server | OK | 0.1 |
+| Relay server | server | OK | 0.1 |
+| Gatekeeper | server | OK | 0.1 |
+| Gumroad: Support the Living Library | money | OK | 0.5 |
 | Gumroad: Scholar's Ledger | money | OK | 0.3 |
 | Gumroad: Ascendence | money | OK | 0.2 |
 | Gumroad: Gravity of Us | money | OK | 0.2 |
