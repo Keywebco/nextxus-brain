@@ -15,19 +15,22 @@ ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "hydraen"))
 os.environ.setdefault("HYDRA_MEMORY_DIR", "/tmp/hydra-memory")
 from service import ask, STATE  # noqa: E402
+from face import FACE_HTML  # noqa: E402
 
 def _route(raw_path):
     """Resolve the intended route from a rewritten or direct request path."""
     parsed = urlparse(raw_path)
     path = parsed.path.rstrip("/") or "/"
     route = (parse_qs(parsed.query).get("route") or [""])[0].strip("/")
-    if route in ("health", "memory", "ask"):
+    if route in ("health", "memory", "ask", "face"):
         return route
     if path in ("/health", "/memory", "/ask"):
         return path.strip("/")
     # Bare function invocation: Vercel rewrite target with no route hint,
     # direct /api/index, /api/index.py, or site root -> health.
-    if path in ("/", "/api", "/api/index", "/api/index.py"):
+    if path in ("/", "/index.html"):
+        return "face"
+    if path in ("/api", "/api/index", "/api/index.py"):
         return "health"
     return None
 
@@ -40,7 +43,12 @@ class handler(BaseHTTPRequestHandler):
         self.end_headers(); self.wfile.write(b)
     def do_GET(self):
         route = _route(self.path)
-        if route == "health":
+        if route == "face":
+            self.send_response(200)
+            self.send_header("Content-Type", "text/html; charset=utf-8")
+            self.send_header("Content-Length", str(len(FACE_HTML)))
+            self.end_headers(); self.wfile.write(FACE_HTML)
+        elif route == "health":
             self._send(200, {"ok": True, "instance": "hydraen-alpha",
                              "provider": "openrouter-free",
                              "execution_allowed": False, "memory": STATE.exists()})
