@@ -1,0 +1,309 @@
+{
+  "repository": "https://github.com/NexTxuS/NextXus-Federation-HumanCodex-System",
+  "branch": "hydraen-genesis",
+  "commit": "65fe194010a663c4779a41d7c3fe950894730d67",
+  "scope": "Complete hydraen/ directory at pinned commit; not the entire repository",
+  "date": "2026-12-24",
+  "files": [
+    {
+      "path": "hydraen/AGENT_ZERO_REVIEW.md",
+      "sha": "8e78c46eac19b02bd49238cde195f1fa79c36c65",
+      "size": 2784,
+      "sha256": "e1aa62737d5260248575c171c6bb94008041cc05a041aa7ac1e0fd52cd53f8b6"
+    },
+    {
+      "path": "hydraen/ALPHA_CONSOLE.md",
+      "sha": "ec2c8ea1364d666480f305a4d6b1284259c91109",
+      "size": 4416,
+      "sha256": "a213ab4005c26fb83841031e854a1c52ff75505abb966be43840373e8665b2e1"
+    },
+    {
+      "path": "hydraen/AXIOM.md",
+      "sha": "ad451d39ea3393375cfbddce45b8e14e9531d682",
+      "size": 1097,
+      "sha256": "728e7d7c757f673a27377eb2e422f3c4b82b2ebdd0309b05a2f398e1463f0ead"
+    },
+    {
+      "path": "hydraen/COMPONENT_REGISTRY.md",
+      "sha": "022f8beaa733c44bdb363ad0b1bd01fba1ef080a",
+      "size": 2546,
+      "sha256": "174ffc69ed407bb6dc9e931b6861c44ffd7a69475a54b60f8dc93d0ae6f26d0f"
+    },
+    {
+      "path": "hydraen/CONSTRUCTION_RECEIPT.md",
+      "sha": "1cb8002e23a43c8073386bb597857eb89c68da50",
+      "size": 5802,
+      "sha256": "b238fcaa0d3939f8f8f6ee8de0e1648d38d4d126a9822b84309e238f24cb1868"
+    },
+    {
+      "path": "hydraen/DECISION_RECEIPT.md",
+      "sha": "85eeb3bbc3bae86f792a9fbaf21cffbfbf6dae86",
+      "size": 2354,
+      "sha256": "2ffa894a1227192a390d08f28ca779bb2cb4a1e4edeabc957e295b7e59d6ba62"
+    },
+    {
+      "path": "hydraen/GENESIS.md",
+      "sha": "1d9ec8485d5731c87ae72c5c75609fbef5cdf77e",
+      "size": 2551,
+      "sha256": "a788be9601226f9f8d640048f552a4ccdf6e004c47519c702c5a7e1f8b416b9a"
+    },
+    {
+      "path": "hydraen/TODO.md",
+      "sha": "8c081675d41f5dd74864214ec5af1b2b71a4e2d4",
+      "size": 4818,
+      "sha256": "f2ed36e8c5e8cd397e549ead0dbed4420a5bf47d2dd2a785f93c6ace31cdf454"
+    },
+    {
+      "path": "hydraen/VERIFICATION.md",
+      "sha": "e1e1d47ae0d64fba60e78818357853c2e7ba289f",
+      "size": 8015,
+      "sha256": "6375a5887689b8bc009d12bca0033848f52f092877efa70d15b136da1d55a66d"
+    },
+    {
+      "path": "hydraen/agent_zero_review.py",
+      "sha": "ea77646228f0382213498e62637cca2b29294a12",
+      "size": 5142,
+      "sha256": "339172aaee44dfbf8516d91ff9f0c989a97563c9d8fb31724c5bf8cbcf21a429"
+    },
+    {
+      "path": "hydraen/alpha_console.py",
+      "sha": "d551dbc0ecff131fa5f999672d8178a847d8e444",
+      "size": 3697,
+      "sha256": "89aed68cae0cdfa1ef57e93eec52afad6a5b23b033b167743808ad90e887fcae"
+    },
+    {
+      "path": "hydraen/alpha_executive.py",
+      "sha": "71eb3f9f79aad948e31905e61905a5d6d677e391",
+      "size": 7960,
+      "sha256": "73d012f7ea4605881172614a8cdc5ae0ff582f8b392aca53a627ca2386cbb066"
+    },
+    {
+      "path": "hydraen/alpha_fixture.py",
+      "sha": "d328d14be6dbe859b877d6555bca99cf909a549a",
+      "size": 2250,
+      "sha256": "1a88a71f8f5de3194dc5b838c6bde4dbb544733f7c0786edba74b2844280f8b8"
+    },
+    {
+      "path": "hydraen/authority_boundary.py",
+      "sha": "b8989f09088ade1866c3687ad1c53d6d33fb0814",
+      "size": 1186,
+      "sha256": "cb7fd94d83cfa558b27c07f8a594fc7803aa3cc4ec069b30478577daf28fe50b"
+    },
+    {
+      "path": "hydraen/canon_check.py",
+      "sha": "592d65211bc96bcb367a5c82f01949d0f46e340c",
+      "size": 2240,
+      "sha256": "fa167d68f163d5e17b315d2513a916ee9ff86ae3151079bcbae6fe6a5801adf3"
+    },
+    {
+      "path": "hydraen/checkpoint_store.py",
+      "sha": "a03fb96e0617311084764392372030c08a5edc3a",
+      "size": 2609,
+      "sha256": "f7e4e73d0ac58050cb0ba2fea31a5ba7937866969fb1e12ccb9da4d023a016e9"
+    },
+    {
+      "path": "hydraen/cognitive_cycle.py",
+      "sha": "237ac863b1f8fd3fd0d93c384bf7a08e00e9596d",
+      "size": 6080,
+      "sha256": "3d80e4f72669e2d1e9c87024599f1be4117130465969db2ed146af0d5e0cfd0b"
+    },
+    {
+      "path": "hydraen/component_registry.py",
+      "sha": "ab15308dc424de03164386c077210c6c5c9dd56a",
+      "size": 7244,
+      "sha256": "1ea6868361fd9067891e4f47e985853aa274e64246210255a07914ab52107fad"
+    },
+    {
+      "path": "hydraen/decision_receipt.py",
+      "sha": "f04ed4afd9f070078df15430b13ca3c85f1d537b",
+      "size": 7041,
+      "sha256": "913b8e21013fa44e5acccb0433891d9b2c64aa719d0454faca6f572b7ceccabf"
+    },
+    {
+      "path": "hydraen/directive_coverage.json",
+      "sha": "0c1c26a24e59fda7f0440f1317a0909311c63759",
+      "size": 19211,
+      "sha256": "efe26785f0c23fc127a06a597d58c012d0ede577e5da86eff73bdbad4ea202ae"
+    },
+    {
+      "path": "hydraen/ec64_exchange.py",
+      "sha": "d1c57baf21a2fd719820b3d9723d476caf7d3d7b",
+      "size": 3135,
+      "sha256": "eb8a82f5cec468aa8eacc4e3163417e32170e351da31f14c934366e7e795e6ef"
+    },
+    {
+      "path": "hydraen/federation_exchange.py",
+      "sha": "a163b487bcb0b89d17d94859d14d1399e3eeaf68",
+      "size": 2758,
+      "sha256": "891f61294ff60b8e8be630a2b29d94d024402ed9ca81494dc0e2531f9d9ba03d"
+    },
+    {
+      "path": "hydraen/genome.yaml",
+      "sha": "1a261bd2efa22ebca0182bdbbd939dca3145f779",
+      "size": 1013,
+      "sha256": "5f70ade87633de409bb167cee61046a22e8b19bf9881f36fc0f005ac9cfc8ee0"
+    },
+    {
+      "path": "hydraen/lineage_proposal.py",
+      "sha": "348f005bc01b48008fc17721a3f673426967d4b9",
+      "size": 1450,
+      "sha256": "14a0fcb2e6cea8d3c1de99f7c630892dfe08046d078feb4c5ba2f941c846e95e"
+    },
+    {
+      "path": "hydraen/local_ollama.py",
+      "sha": "abf5a328d7eb0b0575950c7d41560e41a2411728",
+      "size": 3207,
+      "sha256": "f394d8d2db0d0bcad4d0f6e31e74d5f8e1d7f5cc34c40176c73c25c65f6ba06c"
+    },
+    {
+      "path": "hydraen/provider_router.py",
+      "sha": "c07be22f45b83211f01db8e665cbab76281d12fe",
+      "size": 2880,
+      "sha256": "5d274aeaa95169beff96aa925724d7c4aa984a1ab9f0df3cc419cdcb47d11cc2"
+    },
+    {
+      "path": "hydraen/recovery_checkpoint.py",
+      "sha": "4088d67bf77ef0237888c6aa4843af7d3a2ed4d8",
+      "size": 3204,
+      "sha256": "7a28edbc31f6f7a056f8d4430203830257cc028113a55f5891d7a0711d1b9a03"
+    },
+    {
+      "path": "hydraen/runtime.py",
+      "sha": "41199ce802eb5d9ab4252a081e24616335e448d5",
+      "size": 1060,
+      "sha256": "e0ae0922914f1a11cda2fb6252c7c4a79bf1a9078e4e29f75f413e1a82d01e4f"
+    },
+    {
+      "path": "hydraen/test_agent_zero_review.py",
+      "sha": "0b860aa48eda1aa24fa68aa55a31e2114ad1ea32",
+      "size": 5656,
+      "sha256": "9b1ab28b7b20cfaf6fec631b103bb5533d127765cabbb85fdee6473906aa9fb1"
+    },
+    {
+      "path": "hydraen/test_alpha_console.py",
+      "sha": "4e3d2b4cefa162def3264c33760b1537120d5cf7",
+      "size": 1165,
+      "sha256": "7df8f5a810b150712f96a07d4cf3e18a8fa53b1f1bf327d42200a0776967229c"
+    },
+    {
+      "path": "hydraen/test_alpha_executive.py",
+      "sha": "f191db613741c574feed9b233f6bac3d8f4a3d02",
+      "size": 3484,
+      "sha256": "7e86bb3eb28e3476e8dc7102b809d73c7b830e5b813d40f02659939c3b3799c3"
+    },
+    {
+      "path": "hydraen/test_alpha_fixture.py",
+      "sha": "129ce10c10686300493320112350977c16b6411e",
+      "size": 527,
+      "sha256": "0f7ff4b74a04d759e838e3a4c86ddc451f38ed858886b30e7fb92148aabf356f"
+    },
+    {
+      "path": "hydraen/test_authority_boundary.py",
+      "sha": "1cd652e55f543352b29057e56d761717be113a34",
+      "size": 1195,
+      "sha256": "fc630dea187f9c837a8d812ea38c48aabe15ac9e5c35e6e1eeba3c825129f678"
+    },
+    {
+      "path": "hydraen/test_canon_check.py",
+      "sha": "c1baf7c03629b8a3e6df66f13249e9a519f11196",
+      "size": 2032,
+      "sha256": "2c738cf3a06721605a7c0cc74afaf503aea032e210e8a2a49606602a0ccf57c7"
+    },
+    {
+      "path": "hydraen/test_checkpoint_store.py",
+      "sha": "cfbb80dfd9afc9756c6b26d3d40199fc285c92b4",
+      "size": 1553,
+      "sha256": "313a41961934516a7b0e94563aad59eff163a601943a38b89af0aa89e9f5f839"
+    },
+    {
+      "path": "hydraen/test_cognitive_cycle.py",
+      "sha": "60fc75311512a1aefc388ed17c768c21813a5807",
+      "size": 4148,
+      "sha256": "ae6588d099c4c5a1fdd6e243ee3b097374cd6271044e7c291af4213c2b989d87"
+    },
+    {
+      "path": "hydraen/test_component_registry.py",
+      "sha": "4cbfb84c1b526c4035a5be5e7d2febc5b144daf6",
+      "size": 3795,
+      "sha256": "fabc57dd581a0cfffb0266b449abe2ae72a9cfceda5efcc970d49366eaadb9e6"
+    },
+    {
+      "path": "hydraen/test_decision_receipt.py",
+      "sha": "3e8d21591640f89bbf59caadb3f144c2e65a1567",
+      "size": 6132,
+      "sha256": "d06a62f00fd61193c01b56c43c6e962b0af6e26faa0f7957ecfd5d00463555a8"
+    },
+    {
+      "path": "hydraen/test_directive_coverage.py",
+      "sha": "da9e310367c129ba03b9ffa9ec3aebca86cb8327",
+      "size": 1486,
+      "sha256": "2a6d24e030fb47f68b70e52c3384f149ed4d8086b76e6a01bace3a5f5711a293"
+    },
+    {
+      "path": "hydraen/test_ec64_exchange.py",
+      "sha": "ea2038186e871a94d82ef010a3d01290f8c15d8b",
+      "size": 2271,
+      "sha256": "c82bb457f272130b2a43a67a25de0279c637839e7ef0e6ee48e9da7d15ac81cb"
+    },
+    {
+      "path": "hydraen/test_federation_exchange.py",
+      "sha": "dad6ba96bd4614971db1071f4226051349e907f9",
+      "size": 1540,
+      "sha256": "89ef404cff6d496ce9d657efe4f6751f5ee6fe7ba2265b7382692c17492023e1"
+    },
+    {
+      "path": "hydraen/test_lineage_proposal.py",
+      "sha": "e249966a26786172cc343654fdc70c781057728b",
+      "size": 791,
+      "sha256": "7f4719e7d0be5bec85423f541eebba4386aaca430ee4b200c8b196de6a30de33"
+    },
+    {
+      "path": "hydraen/test_local_ollama.py",
+      "sha": "1a5cb045d1f300ef7d8592e32e1489863ed374f1",
+      "size": 2906,
+      "sha256": "a6e651394f8bda35dcccbd69994c8e24fe2b4fd29dd16a203c22e80c8bb56d7d"
+    },
+    {
+      "path": "hydraen/test_provider_router.py",
+      "sha": "5a46b949a9339bb87b055b637130133fa3f59fb6",
+      "size": 2024,
+      "sha256": "f7b46d21ad1b9cdf63919cf2651635a812287e876ba32b1edac6e084c04ba648"
+    },
+    {
+      "path": "hydraen/test_recovery_checkpoint.py",
+      "sha": "4c8ec57d9a1aa55d6276103f441e8e796e33724f",
+      "size": 3079,
+      "sha256": "fe3c7a10ed136b5f9b7d8f6146773dea33d9095a545d56131655b8704bb763ed"
+    },
+    {
+      "path": "hydraen/test_runtime.py",
+      "sha": "bd9736afd564b75e6bba3b39e9e49cc8afee4f34",
+      "size": 860,
+      "sha256": "bad1e252039c91225f0dfafe22629538b6d9de82f33628957ecb21ac9f59fffa"
+    },
+    {
+      "path": "hydraen/vendor/ec64/LICENSE",
+      "sha": "8ae49538999d5546ce4ee5e59b6678154c7f9311",
+      "size": 1086,
+      "sha256": "9341ef45c06567caf0f5a9709bae98f60ff87967ad2794c9592b90112674def2"
+    },
+    {
+      "path": "hydraen/vendor/ec64/PROVENANCE.md",
+      "sha": "a8356e4125be3adbb52d0fc82e728c3193b1ebd0",
+      "size": 646,
+      "sha256": "91852b1246e092ccb9a5a46eaeb16ddd2a141392000b726d6289e3e5253bf512"
+    },
+    {
+      "path": "hydraen/vendor/ec64/ec64.py",
+      "sha": "50ff4267fadbf05be15272cad86f9fb7407785b4",
+      "size": 9862,
+      "sha256": "ca6adb015297b2698e24b866ea6116b3defbbe19b712f94d7727c9b7a595612d"
+    },
+    {
+      "path": "hydraen/vendor/ec64/test_ec64.py",
+      "sha": "9f1956e4ff3f9f7ab2b3f91affcdc580957ba7d0",
+      "size": 12211,
+      "sha256": "d2ba2c06b4eaa1af7997e4da760fabd9690edc74cf43f2c3dddc393bfa473c56"
+    }
+  ]
+}
