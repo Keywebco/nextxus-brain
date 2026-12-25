@@ -15,6 +15,7 @@ ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "hydraen"))
 os.environ.setdefault("HYDRA_MEMORY_DIR", "/tmp/hydra-memory")
 from service import ask, STATE  # noqa: E402
+sys.path.insert(0, str(Path(__file__).resolve().parent))
 from face import FACE_HTML  # noqa: E402
 
 def _route(raw_path):
