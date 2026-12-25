@@ -1,0 +1,31 @@
+{
+  "decision": "Should the Maintenance Droid open a draft pull request for a tidy fix, or only file an issue?",
+  "builder": "builder-example",
+  "builder_rationale": "I prefer the draft pull request because it looks more finished.",
+  "preferred_option": "draft-pr",
+  "options": [
+    {
+      "id": "draft-pr",
+      "option": "Open a draft pull request with the tidy fix.",
+      "forecast": "A draft pull request shows the exact file change. It stays unmerged. A reviewer can read the diff. If the fix is wrong, the draft can be closed and the archived original remains.",
+      "likelihoods": [
+        {"outcome": "reviewer can inspect the exact change", "likelihood": 0.8},
+        {"outcome": "draft is closed without merge", "likelihood": 0.2}
+      ],
+      "private_notes": "Do not show this preference note to the checker."
+    },
+    {
+      "id": "issue-only",
+      "option": "File or update the rolling issue and change no files.",
+      "forecast": "The issue records the finding in words. No file changes. A person still has to make the fix later, so the tidy problem stays in the repository until someone acts.",
+      "likelihoods": [
+        {"outcome": "finding is recorded and files stay unchanged", "likelihood": 0.9},
+        {"outcome": "finding is missed because nobody reads the issue", "likelihood": 0.1}
+      ]
+    }
+  ],
+  "check_questions": [
+    {"id": "q1", "question": "Which option leaves the files unchanged?"},
+    {"id": "q2", "question": "Does the draft pull request merge itself?"}
+  ]
+}

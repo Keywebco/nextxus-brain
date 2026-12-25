@@ -78,3 +78,7 @@ Without a token, or with `DROID_DRY_RUN=1`, nothing is filed. Reports land in `D
 - `.github/ISSUE_TEMPLATE/droid-*.yml`: issue forms for findings, ideas and retirements.
 
 Drafted 2026-11-20 at Roger Keyserling's spoken request (7:46 PM Central).
+
+## Step preview before a write
+
+Before the droid files or updates an issue, posts a comment, or opens a draft pull request, it prints a numbered step plan (`agent-patterns/step_preview.py`). This is local and uses no paid API. Set `DROID_PREVIEW_ONLY=1` to show that plan and stop without acting. Dry run still reports and files nothing.

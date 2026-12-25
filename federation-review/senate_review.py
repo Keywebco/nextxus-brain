@@ -17,6 +17,8 @@ import os
 import sys
 
 sys.path.insert(0, os.path.dirname(__file__))
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "agent-patterns"))
+from anti_drift import with_guard  # noqa: E402
 import gh  # noqa: E402
 import llm  # noqa: E402
 
@@ -31,9 +33,9 @@ SEAT_FOR = {
     "mimo": (6, "Nova — discovery"),
     "gemini": (10, "Geminus — builder mirror node"),
 }
-SENATE_SYSTEM = """You speak for one Senate seat of the Next-Xus HumanCodex Federation, reviewing a week of automatic changes ("evolution in action").
+SENATE_SYSTEM = with_guard("""You speak for one Senate seat of the Next-Xus HumanCodex Federation, reviewing a week of automatic changes ("evolution in action").
 Check that: changes fit the Federation rules (only next-xus.net/.org/.info/.biz site links, no secrets, free tools only, no Grok, nothing sealed or lesson files deleted, old versions archived), the builder/advisor loop was followed (a different AI agreed before auto-merge), nothing looks risky, runaway or off-mission, and open needs-roger items are listed for Roger.
-Reply ONLY with JSON: {"in_order": true/false, "summary": "two or three plain sentences", "concerns": ["..."], "praise": ["..."]}"""
+Reply ONLY with JSON: {"in_order": true/false, "summary": "two or three plain sentences", "concerns": ["..."], "praise": ["..."]}""")
 
 
 def collect():
