@@ -17,7 +17,7 @@
   ]
  },
  {
-  "name": "Living Library",
+  "name": "The Galactic Library",
   "url": "https://keywebco.github.io/nextxus-humancodex/library/",
   "kind": "site",
   "timeout": 30,
@@ -344,7 +344,7 @@
   "wait": 30
  },
  {
-  "name": "Gumroad: Support the Living Library",
+  "name": "Support the Galactic Library",
   "url": "https://keywebster.gumroad.com/l/decwf",
   "kind": "money",
   "timeout": 30,
