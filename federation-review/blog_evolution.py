@@ -22,6 +22,8 @@ import urllib.parse
 import urllib.request
 
 sys.path.insert(0, os.path.dirname(__file__))
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "agent-patterns"))
+from anti_drift import with_guard  # noqa: E402
 import gh  # noqa: E402
 import llm  # noqa: E402
 import rules  # noqa: E402
@@ -33,10 +35,10 @@ EXCLUDE = re.compile(r"^prime-directives-")  # canon series: rewrites need Roger
 UA = {"User-Agent": "NextXusFederationEvolution/1.0 (https://next-xus.net/nextxus-blog/)"}
 TODAY = dt.datetime.now(dt.timezone(dt.timedelta(hours=-6))).date().isoformat()
 
-WRITER_SYSTEM = """You are the BUILDER in the Next-Xus Federation evolution loop. You revise an existing blog post so it stays true as knowledge grows.
+WRITER_SYSTEM = with_guard("""You are the BUILDER in the Next-Xus Federation evolution loop. You revise an existing blog post so it stays true as knowledge grows.
 Rules: keep Roger Keyserling's voice, title and structure; plain, warm, short sentences. Correct anything the sources show is wrong or outdated, sharpen vague claims, and add at most one short new paragraph if fresh sources add something useful. Do not invent facts, quotes or numbers; if a claim cannot be checked, soften it.
 Links: keep existing links unless broken; new site links may only use next-xus.net, next-xus.org, next-xus.info or next-xus.biz; outside source links are fine. Never add scripts, iframes, trackers or forms. Write Next-Xus with the hyphen in new prose. Never mention Grok.
-Return ONLY a JSON object: {"changed": true/false, "main_html": "<the full new inner HTML of the <main> element>", "change_notes": ["plain list of what changed and why, citing the source"], "sources_used": ["urls"]}"""
+Return ONLY a JSON object: {"changed": true/false, "main_html": "<the full new inner HTML of the <main> element>", "change_notes": ["plain list of what changed and why, citing the source"], "sources_used": ["urls"]}""")
 
 
 def run(*cmd, cwd=None):

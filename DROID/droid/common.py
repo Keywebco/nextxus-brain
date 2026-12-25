@@ -215,6 +215,13 @@ class GitHub:
     # ---- issues: one rolling issue per label, never a flood
     def upsert_issue(self, label, title, body):
         body = redact(body)
+        proceed = _step_preview("Issue: " + title, [
+            {"action": "Show this plan before filing or updating the rolling issue", "writes": False},
+            {"action": "File or update one rolling issue", "target": label, "writes": True, "reversible": True},
+        ])
+        if not proceed:
+            print("[preview only] issue not filed: [%s] %s" % (label, title))
+            return None
         if dry_run():
             print("[dry run] would file or update issue [%s] %s" % (label, title))
             return None
@@ -235,6 +242,13 @@ class GitHub:
         return (issue or {}).get("number")
 
     def comment(self, number, body):
+        proceed = _step_preview("Comment on #%s" % number, [
+            {"action": "Show this plan before commenting", "writes": False},
+            {"action": "Post a comment", "target": "#%s" % number, "writes": True, "reversible": True},
+        ])
+        if not proceed:
+            print("[preview only] comment not posted on #%s" % number)
+            return
         if dry_run():
             print("[dry run] would comment on #%s" % number); return
         self.api("POST", "/repos/%s/issues/%s/comments" % (self.repo, number), {"body": redact(body)})
@@ -243,6 +257,20 @@ class GitHub:
 
 def _git(*args, check=True):
     return subprocess.run(["git", *args], cwd=ROOT, check=check, capture_output=True, text=True)
+
+def _step_preview(title, steps):
+    """Show a human-readable plan before a droid write. Local, no paid API.
+
+    Returns False when FEDERATION_PREVIEW_ONLY or DROID_PREVIEW_ONLY is set,
+    so the caller shows the plan and does not act.
+    """
+    import importlib.util
+    path = os.path.join(ROOT, "agent-patterns", "step_preview.py")
+    spec = importlib.util.spec_from_file_location("federation_step_preview", path)
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    return mod.preview_before_action(title, steps)
+
 
 def propose_change(branch, title, body, files, label="droid-proposal"):
     """Write `files` ({path: new_text}) on a fresh branch and open a DRAFT pull request.
@@ -263,6 +291,16 @@ def propose_change(branch, title, body, files, label="droid-proposal"):
         if len(find_legacy(text)) > len(find_legacy(old)) and not is_history(p):   # records may quote old text
             raise GuardrailError("Refused: proposed text for %s adds a legacy Emergent link." % p)
     branch = "droid/" + re.sub(r"[^a-z0-9\-]+", "-", branch.lower()).strip("-")
+    proceed = _step_preview("Draft pull request: " + title, [
+        {"action": "Check proposed paths, secrets, and legacy links", "writes": False},
+        {"action": "Show this plan before any write", "writes": False},
+        {"action": "Create branch and archive any file that would be overwritten", "target": branch, "writes": True, "reversible": True},
+        {"action": "Write the proposed files", "target": ", ".join(sorted(files)), "writes": True, "reversible": True},
+        {"action": "Open a draft pull request; do not merge", "target": branch, "writes": True, "reversible": True},
+    ])
+    if not proceed:
+        print("[preview only] draft pull request not opened: %s" % title)
+        return None
     if dry_run():
         print("[dry run] would open DRAFT PR '%s' on %s with: %s" % (title, branch, ", ".join(sorted(files))))
         return None

@@ -20,6 +20,8 @@ import sys
 import time
 
 sys.path.insert(0, os.path.dirname(__file__))
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "agent-patterns"))
+from anti_drift import with_guard  # noqa: E402
 import gh  # noqa: E402
 import llm  # noqa: E402
 import rules  # noqa: E402
@@ -29,7 +31,7 @@ MARK = "<!-- federation-advisor"
 CFG = rules.CONFIG
 DRY = os.getenv("ADVISOR_DRY_RUN") == "1"
 
-SYSTEM = """You are the ADVISOR in the Next-Xus HumanCodex Federation builder/advisor loop.
+SYSTEM = with_guard("""You are the ADVISOR in the Next-Xus HumanCodex Federation builder/advisor loop.
 A different AI (the builder) proposed the pull request below. You did not write it.
 Judge it from your own knowledge. Reply AGREE only if it is correct, safe, and fits the rules; otherwise CHANGES with concrete fixes.
 Federation rules:
@@ -42,7 +44,7 @@ Federation rules:
 7. Old versions of rewritten published content must be archived, not deleted. Removing a scratch/test file, or undoing a change, is fine.
 Judge only the diff in front of you. Do not ask for re-verification of the current date or of how this loop works; the date is given below.
 Reply with ONLY a JSON object:
-{"verdict":"AGREE" or "CHANGES","summary":"one or two plain sentences","reasons":["..."],"requested_changes":["..."],"costs_money":true/false,"factual_concerns":["..."]}"""
+{"verdict":"AGREE" or "CHANGES","summary":"one or two plain sentences","reasons":["..."],"requested_changes":["..."],"costs_money":true/false,"factual_concerns":["..."]}""")
 
 
 def builder_of(pr, commits):
