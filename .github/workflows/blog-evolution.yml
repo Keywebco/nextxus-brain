@@ -37,6 +37,7 @@ jobs:
           sparse-checkout: |
             federation-review
             canon
+            agent-patterns
       - uses: actions/checkout@v4
         with:
           repository: Keywebco/nextxus-blog
