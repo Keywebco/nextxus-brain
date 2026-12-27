@@ -269,6 +269,29 @@ class HydraApiHttpTests(unittest.TestCase):
         bad_code, _, _ = self._req("GET", "/media/../vercel.json")
         self.assertEqual(bad_code, 404)
 
+    def test_voice_interface_controls(self):
+        code, ct, body = self._req("GET", "/")
+        self.assertEqual(code, 200)
+        self.assertIn("text/html", ct)
+        html = body.decode("utf-8")
+        for marker in (
+            "SpeechRecognition",
+            "webkitSpeechRecognition",
+            "speechSynthesis",
+            'id="micBtn"',
+            "SPEAK QUESTION",
+            'id="voiceReplies"',
+            "Voice Replies",
+            'id="speakReplyBtn"',
+            "SPEAK REPLY",
+            "Voice input requires Chrome, Edge, or Safari",
+            "/media/hydra-welcome.mp4",
+            "/media/hydra-monolith-split.mp4",
+            "/media/hydra-glowing-threads.mp4",
+        ):
+            self.assertIn(marker, html)
+        self.assertNotIn("hydra-whole-mind.mp4", html)
+
     def test_health_and_local_fallback_ask_split_merge_stateless_roundtrip(self):
         code, _, raw = self._req("GET", "/health")
         self.assertEqual(code, 200)

@@ -198,6 +198,46 @@
   }
   .small { font-size: 18px; color: var(--muted); }
   a { color: var(--gold-hi); }
+  .voice-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+    margin-top: 12px;
+  }
+  @media (max-width: 620px) {
+    .voice-row { grid-template-columns: 1fr; }
+  }
+  .btn.listening {
+    background: #7a1f2b;
+    border-color: #ffb3b3;
+    color: #fff;
+  }
+  .voice-status {
+    margin: 10px 0 0;
+    font-size: 18px;
+    color: var(--warn);
+    min-height: 1.4em;
+    text-align: left;
+  }
+  .voice-toggle {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    margin: 0;
+    padding: 12px 14px;
+    border: 2px solid var(--gold);
+    border-radius: 14px;
+    background: var(--panel-2);
+    color: var(--text);
+    font-size: 20px;
+    cursor: pointer;
+  }
+  .voice-toggle input {
+    width: 26px;
+    height: 26px;
+    accent-color: var(--gold);
+  }
 </style>
 </head>
 <body>
@@ -246,8 +286,17 @@
     <h2>Ask Hydra</h2>
     <label for="q">Question for <span id="targetName">One Mind Source</span></label>
     <textarea id="q" placeholder="Ask Hydra anything…"></textarea>
+    <div class="voice-row">
+      <button class="btn btn-secondary" id="micBtn" type="button" aria-pressed="false" title="Speak your question">SPEAK QUESTION</button>
+      <label class="voice-toggle" for="voiceReplies">
+        <input type="checkbox" id="voiceReplies">
+        Voice Replies
+      </label>
+    </div>
+    <p class="voice-status" id="voiceStatus" role="status" aria-live="polite">Tap Speak Question to talk, or type. Voice stays in your browser.</p>
     <button class="btn" id="send" type="button" style="margin-top:14px;">ASK HYDRA</button>
     <div class="answer-box" id="answer">Hydra is ready. Proposal-only, execution disabled ($0 local core active when no OpenRouter key is set).</div>
+    <button class="btn btn-secondary" id="speakReplyBtn" type="button" style="margin-top:12px;">SPEAK REPLY</button>
   </section>
 
   <p class="small">
@@ -462,12 +511,9 @@
           updateTargetLabel();
           shardLabelEl.value = "";
           monolithLogEl.textContent =
-            "SPLIT COMPLETE — New full mind active: " + x.d.shard.label + " (" + x.d.shard.shard_id + ")
-" +
-            "Origin hash: " + x.d.shard.origin_hash.slice(0, 16) + "…
-" +
-            "Split receipt: " + x.d.split_receipt.receipt_sha256.slice(0, 16) + "…
-" +
+            "SPLIT COMPLETE — New full mind active: " + x.d.shard.label + " (" + x.d.shard.shard_id + ")\n" +
+            "Origin hash: " + x.d.shard.origin_hash.slice(0, 16) + "…\n" +
+            "Split receipt: " + x.d.split_receipt.receipt_sha256.slice(0, 16) + "…\n" +
             "Active separated minds: " + x.d.active_shards;
         } else {
           monolithLogEl.textContent = "Split failed: " + ((x.d && x.d.error) || "unknown error");
@@ -495,14 +541,10 @@
           renderMonolith(x.d.mind_bundle);
           var mr = x.d.merge_receipt;
           monolithLogEl.textContent =
-            "MERGE COMPLETE — Rejoined into One Mind Source (hydra-source)
-" +
-            "Merged shards: " + mr.merged_shards.map(function (m) { return m.label + " (" + m.shard_id + ")"; }).join(", ") + "
-" +
-            "Entries added: " + mr.entries_added + " · Deduplicated: " + mr.entries_deduplicated + "
-" +
-            "Merge receipt: " + mr.receipt_sha256.slice(0, 16) + "…
-" +
+            "MERGE COMPLETE — Rejoined into One Mind Source (hydra-source)\n" +
+            "Merged shards: " + mr.merged_shards.map(function (m) { return m.label + " (" + m.shard_id + ")"; }).join(", ") + "\n" +
+            "Entries added: " + mr.entries_added + " · Deduplicated: " + mr.entries_deduplicated + "\n" +
+            "Merge receipt: " + mr.receipt_sha256.slice(0, 16) + "…\n" +
             "Total One Mind Source entries: " + x.d.source_entries;
         } else {
           monolithLogEl.textContent = "Merge failed: " + ((x.d && x.d.error) || "unknown error");
@@ -515,6 +557,10 @@
   function askHydra() {
     var q = qEl.value.trim();
     if (!q) { answerEl.textContent = "Type a question first."; return; }
+    if (listening && recognition) {
+      try { recognition.stop(); } catch (e) {}
+    }
+    stopSpeaking();
     sendEl.disabled = true;
     answerEl.textContent = "Hydra (" + activeMindEl.value + ") is thinking…";
     fetch("/ask", {
@@ -538,15 +584,217 @@
             " · Provider: " + x.d.provider +
             " · Receipts: " + x.d.receipts +
             (x.d.checkpoint_sha256 ? " · Checkpoint: " + x.d.checkpoint_sha256.slice(0, 12) + "…" : "");
-          answerEl.textContent = meta + "
-
-" + x.d.proposal;
+          answerEl.textContent = meta + "\n\n" + x.d.proposal;
+          lastReplyText = x.d.proposal;
+          if (voiceRepliesEl.checked) speakText(lastReplyText);
         } else {
           answerEl.textContent = "Hydra error: " + ((x.d && x.d.error) || "unknown error");
+          lastReplyText = answerEl.textContent;
         }
       })
-      .catch(function (e) { answerEl.textContent = "Could not reach Hydra: " + e; })
+      .catch(function (e) {
+        answerEl.textContent = "Could not reach Hydra: " + e;
+        lastReplyText = "";
+      })
       .then(function () { sendEl.disabled = false; });
+  }
+
+
+  var micBtn = document.getElementById("micBtn");
+  var voiceRepliesEl = document.getElementById("voiceReplies");
+  var voiceStatusEl = document.getElementById("voiceStatus");
+  var speakReplyBtn = document.getElementById("speakReplyBtn");
+  var SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
+  var recognition = null;
+  var listening = false;
+  var micBase = "";
+  var lastReplyText = "";
+  var speaking = false;
+  var speakGen = 0;
+  var micHeld = false;
+  var videoHold = 0;
+  var videoWasPlaying = false;
+  var videoWasMuted = true;
+
+  function holdVideoAudio() {
+    if (videoHold === 0) {
+      videoWasPlaying = !vidEl.paused && !vidEl.ended;
+      videoWasMuted = vidEl.muted;
+      vidEl.pause();
+      vidEl.muted = true;
+    }
+    videoHold += 1;
+  }
+
+  function releaseVideoAudio() {
+    if (videoHold === 0) return;
+    videoHold -= 1;
+    if (videoHold > 0) return;
+    vidEl.muted = videoWasMuted;
+    soundEl.textContent = vidEl.muted ? "TAP FOR SOUND" : "SOUND ON — TAP TO MUTE";
+    if (videoWasPlaying) vidEl.play().catch(function () {});
+  }
+
+  function setMicIdle() {
+    listening = false;
+    micBtn.setAttribute("aria-pressed", "false");
+    micBtn.classList.remove("listening");
+    micBtn.textContent = "SPEAK QUESTION";
+  }
+
+  function stopSpeaking() {
+    speakGen += 1;
+    if (window.speechSynthesis) window.speechSynthesis.cancel();
+    if (speaking) {
+      speaking = false;
+      speakReplyBtn.textContent = "SPEAK REPLY";
+      releaseVideoAudio();
+    }
+  }
+
+  function releaseMicHold() {
+    if (!micHeld) return;
+    micHeld = false;
+    releaseVideoAudio();
+  }
+
+  function pickVoice() {
+    if (!window.speechSynthesis) return null;
+    var voices = window.speechSynthesis.getVoices() || [];
+    var english = [];
+    for (var i = 0; i < voices.length; i++) {
+      if (/^en(-|_|$)/i.test(voices[i].lang || "")) english.push(voices[i]);
+    }
+    var pool = english.length ? english : voices;
+    for (var j = 0; j < pool.length; j++) {
+      if (/natural|neural|google|samantha|aria|jenny|libby/i.test(pool[j].name || "")) return pool[j];
+    }
+    return pool[0] || null;
+  }
+
+  function speakText(text) {
+    var spoken = String(text || "").trim();
+    if (!spoken) {
+      voiceStatusEl.textContent = "Ask Hydra first, then tap Speak Reply.";
+      return;
+    }
+    if (!window.speechSynthesis) {
+      voiceStatusEl.textContent = "Spoken replies are not available in this browser.";
+      return;
+    }
+    stopSpeaking();
+    var gen = speakGen;
+    var utter = new SpeechSynthesisUtterance(spoken);
+    utter.lang = "en-US";
+    var voice = pickVoice();
+    if (voice) utter.voice = voice;
+    utter.rate = 0.96;
+    function finishSpeech() {
+      if (gen !== speakGen || !speaking) return;
+      speaking = false;
+      speakReplyBtn.textContent = "SPEAK REPLY";
+      releaseVideoAudio();
+    }
+    utter.onstart = function () {
+      if (gen !== speakGen) return;
+      speaking = true;
+      speakReplyBtn.textContent = "STOP SPEAKING";
+    };
+    utter.onend = finishSpeech;
+    utter.onerror = finishSpeech;
+    holdVideoAudio();
+    speaking = true;
+    speakReplyBtn.textContent = "STOP SPEAKING";
+    lastReplyText = spoken;
+    window.setTimeout(function () {
+      if (gen !== speakGen) return;
+      window.speechSynthesis.speak(utter);
+    }, 40);
+  }
+
+  if (!SpeechRec) {
+    micBtn.disabled = true;
+    micBtn.title = "Voice input requires Chrome, Edge, or Safari";
+    voiceStatusEl.textContent = "Voice input requires Chrome, Edge, or Safari. You can still type your question.";
+  } else {
+    recognition = new SpeechRec();
+    recognition.lang = "en-US";
+    recognition.interimResults = true;
+    recognition.continuous = false;
+    recognition.onstart = function () {
+      listening = true;
+      micBtn.setAttribute("aria-pressed", "true");
+      micBtn.classList.add("listening");
+      micBtn.textContent = "LISTENING… STOP MIC";
+      voiceStatusEl.textContent = "Listening… Speak your question. It appears in the box. Tap Ask Hydra when it looks right.";
+    };
+    recognition.onresult = function (event) {
+      var text = "";
+      for (var i = 0; i < event.results.length; i++) {
+        text += event.results[i][0].transcript;
+      }
+      text = text.trim();
+      var base = micBase.replace(/\s+$/, "");
+      qEl.value = base ? (text ? base + " " + text : base) : text;
+    };
+    recognition.onerror = function (event) {
+      var err = (event && event.error) || "error";
+      if (err === "not-allowed" || err === "service-not-allowed") {
+        voiceStatusEl.textContent = "Microphone permission was blocked. Allow the microphone, or type your question.";
+      } else if (err === "no-speech") {
+        voiceStatusEl.textContent = "No speech heard. Tap Speak Question and try again.";
+      } else if (err !== "aborted") {
+        voiceStatusEl.textContent = "Voice input stopped: " + err;
+      }
+    };
+    recognition.onend = function () {
+      setMicIdle();
+      releaseMicHold();
+      if (voiceStatusEl.textContent.indexOf("Listening") === 0) {
+        voiceStatusEl.textContent = qEl.value.trim()
+          ? "Question captured. Tap Ask Hydra to send it."
+          : "Mic stopped.";
+      }
+    };
+  }
+
+  micBtn.addEventListener("click", function () {
+    if (!recognition) return;
+    if (listening) {
+      try { recognition.stop(); } catch (e) {}
+      return;
+    }
+    stopSpeaking();
+    micBase = qEl.value;
+    holdVideoAudio();
+    micHeld = true;
+    listening = true;
+    micBtn.setAttribute("aria-pressed", "true");
+    micBtn.classList.add("listening");
+    micBtn.textContent = "LISTENING… STOP MIC";
+    voiceStatusEl.textContent = "Listening… Speak your question. It appears in the box. Tap Ask Hydra when it looks right.";
+    voiceRepliesEl.checked = true;
+    try {
+      recognition.start();
+    } catch (e) {
+      releaseMicHold();
+      setMicIdle();
+      voiceStatusEl.textContent = "Could not start the microphone. You can type your question.";
+    }
+  });
+
+  speakReplyBtn.addEventListener("click", function () {
+    if (speaking) {
+      stopSpeaking();
+      voiceStatusEl.textContent = "Stopped speaking.";
+      return;
+    }
+    speakText(lastReplyText || "");
+  });
+
+  if (!window.speechSynthesis) {
+    speakReplyBtn.disabled = true;
+    speakReplyBtn.title = "Spoken replies are not available in this browser";
   }
 
   sendEl.addEventListener("click", askHydra);
