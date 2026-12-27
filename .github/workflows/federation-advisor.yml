@@ -47,6 +47,7 @@ jobs:
           sparse-checkout: |
             federation-review
             canon
+            agent-patterns
       - name: Review
         env:
           GH_TOKEN: ${{ github.token }}
