@@ -1,1 +1,66 @@
-{"$schema": "https://openapi.vercel.sh/vercel.json", "functions": {"api/index.py": {"maxDuration": 60}}, "rewrites": [{"source": "/", "destination": "/api/index?route=face"}, {"source": "/index.html", "destination": "/api/index?route=face"}, {"source": "/health", "destination": "/api/index?route=health"}, {"source": "/ask", "destination": "/api/index?route=ask"}, {"source": "/memory", "destination": "/api/index?route=memory"}]}
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "functions": {
+    "api/index.py": {
+      "maxDuration": 60,
+      "includeFiles": "{index.html,SOURCE_MANIFEST.json,hydraen/**}"
+    }
+  },
+  "headers": [
+    {
+      "source": "/media/(.*).mp4",
+      "headers": [
+        {
+          "key": "Content-Type",
+          "value": "video/mp4"
+        },
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=86400"
+        }
+      ]
+    }
+  ],
+  "rewrites": [
+    {
+      "source": "/health",
+      "destination": "/api/index?route=health"
+    },
+    {
+      "source": "/memory",
+      "destination": "/api/index?route=memory"
+    },
+    {
+      "source": "/ask",
+      "destination": "/api/index?route=ask"
+    },
+    {
+      "source": "/api/ask",
+      "destination": "/api/index?route=ask"
+    },
+    {
+      "source": "/split",
+      "destination": "/api/index?route=split"
+    },
+    {
+      "source": "/api/split",
+      "destination": "/api/index?route=split"
+    },
+    {
+      "source": "/shards",
+      "destination": "/api/index?route=shards"
+    },
+    {
+      "source": "/api/shards",
+      "destination": "/api/index?route=shards"
+    },
+    {
+      "source": "/merge",
+      "destination": "/api/index?route=merge"
+    },
+    {
+      "source": "/api/merge",
+      "destination": "/api/index?route=merge"
+    }
+  ]
+}

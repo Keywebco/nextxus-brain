@@ -1,70 +1,159 @@
 """Vercel serverless entry for Hydra. Proposal-only, execution disabled.
-Env (Vercel secret store only): OPENROUTER_API_KEY, HYDRA_MODEL=openrouter/free.
-Memory is ephemeral /tmp on Vercel; checkpoint counts only, no private data served.
+Env (Vercel secret store only): optional OPENROUTER_API_KEY, HYDRA_MODEL=openrouter/free.
+When OPENROUTER_API_KEY is unset or fails, Hydra cleanly uses hydra-local-core ($0).
+Memory is ephemeral /tmp on Vercel; stateless hash-verified mind_bundle tokens
+keep split -> independent ask -> merge consistent across serverless invocations.
 
-Routing: Vercel rewrites /health, /memory and /ask to this function, so the
-handler sees /api/index, not the public path. vercel.json therefore passes
-?route=health|memory|ask, and a bare /api/index (or /) is treated as health.
-Direct /health, /memory, /ask paths are still honoured for local testing."""
-import json, os, sys
+Routing: Vercel rewrites /, /index.html, /health, /memory, /ask, /split,
+/shards, and /merge to this function with ?route=... while /media/*.mp4 is
+served directly as static CDN files (and also supported here for local testing)."""
+from __future__ import annotations
+
+import json
+import os
+import sys
 from http.server import BaseHTTPRequestHandler
 from pathlib import Path
 from urllib.parse import urlparse, parse_qs
 
 ROOT = Path(__file__).resolve().parent.parent
+MEDIA_DIR = ROOT / "media"
+INDEX_HTML = ROOT / "index.html"
+
 sys.path.insert(0, str(ROOT / "hydraen"))
 os.environ.setdefault("HYDRA_MEMORY_DIR", "/tmp/hydra-memory")
-from service import ask, STATE  # noqa: E402
-sys.path.insert(0, str(Path(__file__).resolve().parent))
-from face import FACE_HTML  # noqa: E402
+from monolith import MonolithError, MonolithTamperError  # noqa: E402
+from service import (  # noqa: E402
+    MAX_BODY_BYTES,
+    ask,
+    health_payload,
+    memory_payload,
+    merge,
+    shards_status,
+    split,
+)
 
-def _route(raw_path):
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+try:
+    from face import FACE_HTML as _FALLBACK_FACE_HTML  # noqa: E402
+except Exception:
+    _FALLBACK_FACE_HTML = b"<!doctype html><html><body>Hydra</body></html>"
+
+VALID_ROUTES = ("health", "memory", "ask", "face", "split", "shards", "merge")
+
+
+def _route(raw_path: str):
     """Resolve the intended route from a rewritten or direct request path."""
     parsed = urlparse(raw_path)
     path = parsed.path.rstrip("/") or "/"
     route = (parse_qs(parsed.query).get("route") or [""])[0].strip("/")
-    if route in ("health", "memory", "ask", "face"):
+    if route in VALID_ROUTES:
         return route
-    if path in ("/health", "/memory", "/ask"):
-        return path.strip("/")
-    # Bare function invocation: Vercel rewrite target with no route hint,
-    # direct /api/index, /api/index.py, or site root -> health.
+    if path.startswith("/media/"):
+        return "media"
+    for name in ("health", "memory", "ask", "split", "shards", "merge"):
+        if path in (f"/{name}", f"/api/{name}"):
+            return name
     if path in ("/", "/index.html"):
         return "face"
     if path in ("/api", "/api/index", "/api/index.py"):
         return "health"
     return None
 
+
+def _load_face_html() -> bytes:
+    if INDEX_HTML.exists():
+        return INDEX_HTML.read_bytes()
+    return _FALLBACK_FACE_HTML
+
+
 class handler(BaseHTTPRequestHandler):
-    def _send(self, code, obj):
-        b = json.dumps(obj).encode()
+    def _send(self, code: int, obj: dict):
+        b = json.dumps(obj).encode("utf-8")
         self.send_response(code)
         self.send_header("Content-Type", "application/json")
         self.send_header("Content-Length", str(len(b)))
-        self.end_headers(); self.wfile.write(b)
+        self.end_headers()
+        self.wfile.write(b)
+
+    def _read_json(self) -> dict:
+        n = int(self.headers.get("Content-Length", 0))
+        if n > MAX_BODY_BYTES:
+            raise ValueError("payload too large")
+        if n == 0:
+            return {}
+        data = json.loads(self.rfile.read(n))
+        if not isinstance(data, dict):
+            raise ValueError("JSON object required")
+        return data
+
+    def _serve_media(self):
+        parsed = urlparse(self.path)
+        name = Path(parsed.path).name
+        if not name.endswith(".mp4") or "/" in name or "\\" in name or ".." in name:
+            return self._send(404, {"error": "not found"})
+        target = (MEDIA_DIR / name).resolve()
+        if not target.exists() or target.parent != MEDIA_DIR.resolve():
+            return self._send(404, {"error": "media not found"})
+        data = target.read_bytes()
+        self.send_response(200)
+        self.send_header("Content-Type", "video/mp4")
+        self.send_header("Accept-Ranges", "bytes")
+        self.send_header("Cache-Control", "public, max-age=86400")
+        self.send_header("Content-Length", str(len(data)))
+        self.end_headers()
+        self.wfile.write(data)
+
     def do_GET(self):
         route = _route(self.path)
         if route == "face":
+            body = _load_face_html()
             self.send_response(200)
             self.send_header("Content-Type", "text/html; charset=utf-8")
-            self.send_header("Content-Length", str(len(FACE_HTML)))
-            self.end_headers(); self.wfile.write(FACE_HTML)
+            self.send_header("Content-Length", str(len(body)))
+            self.end_headers()
+            self.wfile.write(body)
+        elif route == "media":
+            self._serve_media()
         elif route == "health":
-            self._send(200, {"ok": True, "instance": "hydraen-alpha",
-                             "provider": "openrouter-free",
-                             "execution_allowed": False, "memory": STATE.exists()})
+            self._send(200, health_payload())
         elif route == "memory":
-            self._send(200, json.loads(STATE.read_text()) if STATE.exists() else {"sessions": 0})
+            self._send(200, memory_payload())
+        elif route == "shards":
+            self._send(200, shards_status())
         else:
             self._send(404, {"error": "not found"})
+
     def do_POST(self):
-        if _route(self.path) != "ask":
+        route = _route(self.path)
+        if route not in ("ask", "split", "merge", "shards"):
             return self._send(404, {"error": "not found"})
         try:
-            n = int(self.headers.get("Content-Length", 0))
-            if n > 20000: raise ValueError("too large")
-            q = json.loads(self.rfile.read(n))["question"]
-            self._send(200, ask(q))
-        except Exception as e:
+            body = self._read_json()
+            if route == "ask":
+                self._send(200, ask(
+                    body["question"],
+                    shard_id=body.get("shard_id"),
+                    mind_bundle=body.get("mind_bundle"),
+                ))
+            elif route == "split":
+                self._send(200, split(
+                    label=body.get("label"),
+                    parent_id=body.get("parent_id"),
+                    purpose=body.get("purpose"),
+                    mind_bundle=body.get("mind_bundle"),
+                ))
+            elif route == "merge":
+                self._send(200, merge(
+                    shard_id=body.get("shard_id"),
+                    mind_bundle=body.get("mind_bundle"),
+                ))
+            elif route == "shards":
+                self._send(200, shards_status(mind_bundle=body.get("mind_bundle")))
+        except (MonolithTamperError, MonolithError, KeyError, ValueError, TypeError) as e:
             self._send(400, {"error": str(e)[:300]})
-    def log_message(self, *a): pass
+        except Exception as e:
+            self._send(500, {"error": str(e)[:300]})
+
+    def log_message(self, *a):
+        pass
