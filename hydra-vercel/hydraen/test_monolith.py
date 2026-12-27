@@ -255,8 +255,8 @@ class HydraApiHttpTests(unittest.TestCase):
         self.assertIn("text/html", ct)
         html = body.decode("utf-8")
         for vid in (
+            "/media/hydra-welcome.mp4",
             "/media/hydra-monolith-split.mp4",
-            "/media/hydra-whole-mind.mp4",
             "/media/hydra-glowing-threads.mp4",
         ):
             self.assertIn(vid, html)
