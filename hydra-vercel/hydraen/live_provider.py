@@ -1,22 +1,33 @@
-"""Live OpenRouter adapter. Credential stays in Muse secure connection / env on host.
-Local Muse route: dynamic_credentials surrogate to openrouter.ai only.
-Host route: OPENROUTER_API_KEY env var set in Vercel/Render/host secret store, never code/chat.
+"""Live OpenRouter adapter, free-only by Roger Keyserling's Dec 27, 2026 order.
 
-Dec 26, 2026 routing fix: the old :free-only list failed live (gemma-4-31b and glm-5.3 :free
-returned HTTP 429 upstream rate limits, and openrouter/free routed to reasoning models that
-spent all 1024 completion tokens thinking and returned empty content). Roger's funded key now
-uses fast, verified low-cost models first, with a working :free model as a later fallback.
-Model order can be overridden with OPENROUTER_MODEL (tried first) or HYDRA_MODELS (comma list)."""
+Credential stays in Muse secure connection / env on host. Host route:
+OPENROUTER_API_KEY env var set in Vercel/Render/host secret store, never code/chat.
+
+Only OpenRouter models whose IDs end in ``:free`` (plus the ``openrouter/free``
+router) may be called. Paid model IDs in OPENROUTER_MODEL, HYDRA_MODELS, or a
+constructor argument are ignored/rejected. Every request also carries
+``provider.max_price`` of zero for prompt and completion tokens, so OpenRouter
+must refuse a priced endpoint instead of charging Roger's key. If every free
+model is rate-limited or returns no usable text, the caller falls back to the
+zero-key hydra-local-core. There is no paid fallback.
+"""
 import json, os, sys, time, urllib.request, urllib.error
 from provider_router import ProviderReply
 from grounding import GROUNDING
 
+# Order checked Dec 27, 2026 against the live OpenRouter catalogue: every ID
+# below was listed with prompt price 0 and completion price 0. The first four
+# also returned usable text at usage.cost 0 in a direct free-route test; the
+# rest are later free fallbacks for upstream rate limits.
 DEFAULT_MODELS = [
-    "google/gemini-2.5-flash-lite",        # verified ~0.5-1.0s, very low cost
-    "openai/gpt-4.1-nano",                 # verified ~0.9s, very low cost
-    "meta-llama/llama-3.3-70b-instruct",   # verified ~0.7-1.1s
-    "openai/gpt-4o-mini",                  # verified ~2.2s
-    "liquid/lfm-3-1.7b:free",              # verified free fallback, ~3.9s
+    "google/gemma-4-31b-it:free",
+    "nvidia/nemotron-3.5-super-vl:free",
+    "nvidia/nemotron-3-nano-omni-30b-a3b-reasoning:free",
+    "recursive/flint-v1.1:free",
+    "liquid/lfm-3-1.7b:free",
+    "google/gemma-4-26b-a4b-it:free",
+    "z-ai/glm-5.3:free",
+    "openrouter/free",
 ]
 ATTEMPT_TIMEOUT_S = float(os.environ.get("HYDRA_OPENROUTER_TIMEOUT", "9"))
 TOTAL_BUDGET_S = float(os.environ.get("HYDRA_OPENROUTER_BUDGET", "24"))
@@ -27,13 +38,22 @@ def _valid_model(m):
     return m if m and len(m) <= 120 and all(c.isalnum() or c in "-_./:~" for c in m) else None
 
 
+def _free_model(m):
+    """Return m only when it names a free OpenRouter route; otherwise None."""
+    m = _valid_model(m)
+    if not m:
+        return None
+    return m if m == "openrouter/free" or m.endswith(":free") else None
+
+
 def model_list():
-    env_list = [m for m in (_valid_model(x) for x in os.environ.get("HYDRA_MODELS", "").split(",")) if m]
+    env_list = [m for m in (_free_model(x) for x in os.environ.get("HYDRA_MODELS", "").split(",")) if m]
     models = env_list or list(DEFAULT_MODELS)
-    preferred = _valid_model(os.environ.get("OPENROUTER_MODEL"))
+    preferred = _free_model(os.environ.get("OPENROUTER_MODEL"))
     if preferred:
         models = [preferred] + [m for m in models if m != preferred]
-    return models
+    # Final guard: no path through this function can return a paid model.
+    return [m for m in models if _free_model(m)] or list(DEFAULT_MODELS)
 
 
 class NoRedirect(urllib.request.HTTPRedirectHandler):
@@ -43,11 +63,18 @@ class NoRedirect(urllib.request.HTTPRedirectHandler):
 class LiveProvider:
     provider_id = "openrouter"
     interface_version = 1
+    free_only = True
+    max_price_usd_per_million = {"prompt": 0, "completion": 0}
 
     def __init__(self, model=None):
-        self.models = [model] if model else model_list()
+        if model is not None and not _free_model(model):
+            raise ValueError("Hydra OpenRouter route is free-only; paid model rejected")
+        self.models = [_free_model(model)] if model else model_list()
         self.deadline = time.monotonic() + TOTAL_BUDGET_S
         self.last_model = None
+        self.last_actual_model = None
+        self.last_cost_usd = None
+        self.total_cost_usd = 0
         self.failed = set()
 
     def _ordered(self):
@@ -57,9 +84,12 @@ class LiveProvider:
         return rest or list(self.models)
 
     def _propose_one(self, request, max_units, model, timeout):
+        if not _free_model(model):
+            raise ValueError("Hydra OpenRouter route is free-only; paid model rejected")
         body = json.dumps({"model": model,
             "messages": [{"role": "system", "content": GROUNDING}, {"role": "user", "content": request}],
-            "max_tokens": int(max_units), "temperature": 0.4, "reasoning": {"exclude": True}}).encode()
+            "max_tokens": int(max_units), "temperature": 0.4, "reasoning": {"exclude": True},
+            "provider": {"max_price": {"prompt": 0, "completion": 0}}}).encode()
         req = urllib.request.Request("https://openrouter.ai/api/v1/chat/completions",
             data=body, headers={"Content-Type": "application/json",
                                 "HTTP-Referer": "https://nhcf-hydra.vercel.app",
@@ -78,6 +108,12 @@ class LiveProvider:
             raise RuntimeError(f"provider HTTP {e.code}: {e.read().decode('utf-8','replace')[:300]}")
         if data.get("error"):
             raise RuntimeError(f"provider error: {json.dumps(data['error'])[:300]}")
+        usage = data.get("usage") or {}
+        cost = usage.get("cost")
+        # max_price should make a nonzero charge impossible. If a provider ever
+        # reports one anyway, surface it as a failure rather than hiding it.
+        if cost not in (None, 0, 0.0):
+            raise RuntimeError(f"free-only route reported nonzero cost: {cost}")
         choices = data.get("choices") or []
         if not choices:
             raise RuntimeError("provider returned no choices")
@@ -85,7 +121,10 @@ class LiveProvider:
         text = (msg.get("content") or "").strip()
         if not text:
             raise RuntimeError(f"empty provider reply (finish={choices[0].get('finish_reason')})")
-        units = int((data.get("usage") or {}).get("completion_tokens") or min(max_units, len(text.split())))
+        self.last_actual_model = data.get("model") or model
+        self.last_cost_usd = 0 if cost is None else cost
+        self.total_cost_usd += self.last_cost_usd
+        units = int(usage.get("completion_tokens") or min(max_units, len(text.split())))
         return ProviderReply(text[:15000], self.provider_id, min(units, max_units))
 
     def propose(self, request, max_units):
@@ -102,4 +141,4 @@ class LiveProvider:
             except Exception as e:
                 last = e
                 self.failed.add(model)
-        raise RuntimeError(f"all OpenRouter models failed: {last}")
+        raise RuntimeError(f"all free OpenRouter models failed: {last}")
