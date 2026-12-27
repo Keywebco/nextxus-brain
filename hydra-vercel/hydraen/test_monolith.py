@@ -356,7 +356,7 @@ class HydraApiHttpTests(unittest.TestCase):
         self.assertEqual(code, 400)
 
     def test_openrouter_error_falls_back_cleanly_to_local_core(self):
-        with patch.dict(os.environ, {"OPENROUTER_API_KEY": "sk-or-test-dummy-not-real"}):
+        with patch.dict(os.environ, {"OPENROUTER_API_KEY": "test-openrouter-placeholder"}):
             with patch.object(self.service_mod.LiveProvider, "propose", side_effect=RuntimeError("simulated upstream 503")):
                 code, _, raw = self._req("POST", "/ask", {"question": "Fallback check"})
                 self.assertEqual(code, 200)
