@@ -19,7 +19,7 @@ from pathlib import Path
 
 from alpha_executive import AlphaExecutive
 from checkpoint_store import save_checkpoint, load_checkpoint
-from live_provider import LiveProvider
+from live_provider import LiveProvider, model_list
 from local_core import LocalCoreProvider
 from monolith import (
     MONOLITH_SOURCE_ID,
@@ -59,6 +59,13 @@ def _run_executive(question: str, *, instance_id: str, mind_context: dict):
     openrouter_ready = _openrouter_configured()
     fallback_used = False
     fallback_reason = None
+    provider_meta = {
+        "free_only": True,
+        "model": None,
+        "actual_model": None,
+        "cost_usd": 0,
+        "max_price_usd_per_million": {"prompt": 0, "completion": 0},
+    }
 
     if openrouter_ready:
         try:
@@ -66,13 +73,26 @@ def _run_executive(question: str, *, instance_id: str, mind_context: dict):
             result = AlphaExecutive(primary, instance_id=instance_id).run(
                 question, max_total_units=3072, per_call_units=1024
             )
+            provider_meta.update({
+                "model": primary.last_model,
+                "actual_model": primary.last_actual_model,
+                "cost_usd": primary.total_cost_usd,
+            })
             if result.stop_reason == "review_required":
-                return result, primary.provider_id, openrouter_ready, False, None
+                return result, primary.provider_id, openrouter_ready, False, None, provider_meta
             fallback_used = True
             fallback_reason = f"openrouter_stop:{result.stop_reason}"
         except Exception as e:
             fallback_used = True
             fallback_reason = f"openrouter_error:{str(e)[:180]}"
+            try:
+                provider_meta.update({
+                    "model": primary.last_model,
+                    "actual_model": primary.last_actual_model,
+                    "cost_usd": primary.total_cost_usd,
+                })
+            except Exception:
+                pass
     else:
         fallback_used = True
         fallback_reason = "openrouter_key_not_configured"
@@ -81,7 +101,7 @@ def _run_executive(question: str, *, instance_id: str, mind_context: dict):
     result = AlphaExecutive(local, instance_id=instance_id).run(
         question, max_total_units=3072, per_call_units=1024
     )
-    return result, local.provider_id, openrouter_ready, fallback_used, fallback_reason
+    return result, local.provider_id, openrouter_ready, fallback_used, fallback_reason, provider_meta
 
 
 def health_payload() -> dict:
@@ -93,6 +113,10 @@ def health_payload() -> dict:
         "instance": "hydraen-alpha",
         "provider": "openrouter-free" if openrouter_ready else "hydra-local-core",
         "openrouter_configured": openrouter_ready,
+        "free_only": True,
+        "models": model_list(),
+        "max_price_usd_per_million": {"prompt": 0, "completion": 0},
+        "paid_fallback": False,
         "fallback_provider": "hydra-local-core",
         "monolith": True,
         "source_id": MONOLITH_SOURCE_ID,
@@ -183,7 +207,7 @@ def ask(
     target_mind_id = ctx["mind_id"]
     instance_id = "hydraen-alpha" if target_mind_id == MONOLITH_SOURCE_ID else f"hydraen-alpha:{target_mind_id}"
 
-    result, provider_id, openrouter_ready, fallback_used, fallback_reason = _run_executive(
+    result, provider_id, openrouter_ready, fallback_used, fallback_reason, provider_meta = _run_executive(
         question, instance_id=instance_id, mind_context=ctx
     )
 
@@ -196,6 +220,11 @@ def ask(
         "provider": provider_id,
         "openrouter_configured": openrouter_ready,
         "fallback_used": fallback_used,
+        "free_only": provider_meta["free_only"],
+        "model": provider_meta["model"],
+        "actual_model": provider_meta["actual_model"],
+        "cost_usd": provider_meta["cost_usd"],
+        "max_price_usd_per_million": provider_meta["max_price_usd_per_million"],
         "mind_id": target_mind_id,
         "shard_id": ctx["shard_id"],
         "mind_kind": ctx["mind_kind"],
