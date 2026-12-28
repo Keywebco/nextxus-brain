@@ -13,6 +13,7 @@ from __future__ import annotations
 
 import json
 import os
+import time
 from datetime import datetime, timezone
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
@@ -71,7 +72,7 @@ def _run_executive(question: str, *, instance_id: str, mind_context: dict):
         try:
             primary = LiveProvider()
             result = AlphaExecutive(primary, instance_id=instance_id).run(
-                question, max_total_units=3072, per_call_units=1024
+                question, max_total_units=6144, per_call_units=2048
             )
             provider_meta.update({
                 "model": primary.last_model,
@@ -99,7 +100,7 @@ def _run_executive(question: str, *, instance_id: str, mind_context: dict):
 
     local = LocalCoreProvider(mind_context=mind_context)
     result = AlphaExecutive(local, instance_id=instance_id).run(
-        question, max_total_units=3072, per_call_units=1024
+        question, max_total_units=6144, per_call_units=2048
     )
     return result, local.provider_id, openrouter_ready, fallback_used, fallback_reason, provider_meta
 
@@ -124,6 +125,8 @@ def health_payload() -> dict:
         "total_shards": len(bundle["shards"]),
         "execution_allowed": False,
         "memory": STATE.exists() or MONOLITH_STATE.exists(),
+        "approximation_system": "faith-pi: premise named, finite approximation "
+                                "inside tolerance, error measured, reversible, evolved",
     }
 
 
@@ -207,9 +210,11 @@ def ask(
     target_mind_id = ctx["mind_id"]
     instance_id = "hydraen-alpha" if target_mind_id == MONOLITH_SOURCE_ID else f"hydraen-alpha:{target_mind_id}"
 
+    _t0 = time.monotonic()
     result, provider_id, openrouter_ready, fallback_used, fallback_reason, provider_meta = _run_executive(
         question, instance_id=instance_id, mind_context=ctx
     )
+    _elapsed = round(time.monotonic() - _t0, 1)
 
     out = {
         "stop_reason": result.stop_reason,
@@ -232,6 +237,26 @@ def ask(
     }
     if fallback_reason:
         out["fallback_reason"] = fallback_reason
+    # Faith/pi approximation, measured (Roger teaching Dec 28, 2026): the
+    # premise is named, the answer is a finite approximation, and the error
+    # is reported with it instead of hidden behind the words.
+    out["approximation"] = {
+        "system": "faith-pi",
+        "premise": "free-model proposal, unverified; truth above comfort; "
+                   "no authority, execution disabled",
+        "tolerance": "answer inside host time limit, cost exactly 0, "
+                     "fallback named if used",
+        "measured_error": {
+            "elapsed_s": _elapsed,
+            "proposal_words": len((result.proposal or "").split()),
+            "phases_completed": list(result.phases),
+            "fallback_used": fallback_used,
+            "cost_usd": provider_meta["cost_usd"],
+            "actual_model": provider_meta["actual_model"],
+        },
+        "verification": "unverified proposal; independent review required",
+        "evolve": "next iteration narrows error by evidence, not by claim",
+    }
 
     checkpoint_sha = None
     if result.stop_reason == "review_required":
