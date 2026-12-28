@@ -294,7 +294,23 @@
       </label>
     </div>
     <p class="voice-status" id="voiceStatus" role="status" aria-live="polite">Tap Speak Question to talk, or type. Voice stays in your browser.</p>
+    <label for="smRole">Shared Memory Access (Hydra controls what this unit may recall)</label>
+    <select id="smRole">
+      <option value="public">Public unit</option>
+      <option value="customer">Customer unit</option>
+      <option value="education">Education program</option>
+      <option value="federation">Federation unit</option>
+      <option value="roger">Roger unit</option>
+    </select>
+    <label for="smUnit">Unit name</label>
+    <input type="text" id="smUnit" placeholder="e.g. roger-main, customer-1, education-1" maxlength="80">
+    <label class="voice-toggle" for="smLive" style="display:block;margin-top:10px;">
+      <input type="checkbox" id="smLive" checked>
+      Live Feed Switch ON — Hydra feeds permitted shared memory in real time
+    </label>
     <button class="btn" id="send" type="button" style="margin-top:14px;">ASK HYDRA</button>
+    <button class="btn btn-secondary" id="feedBtn" type="button" style="margin-top:12px;">CHECK LIVE FEED</button>
+    <div class="answer-box" id="feedBox">Shared memory live feed ready. One mind, many units; Hydra controls access.</div>
     <div class="answer-box" id="answer">Hydra is ready. Proposal-only, execution disabled ($0 local core active when no OpenRouter key is set).</div>
     <button class="btn btn-secondary" id="speakReplyBtn" type="button" style="margin-top:12px;">SPEAK REPLY</button>
   </section>
@@ -307,6 +323,8 @@
     <a href="https://next-xus.net/">next-xus.net</a> ·
     <a href="https://next-xus.org/">next-xus.org</a> ·
     <a href="/health">health</a> ·
+    <a href="/memory">memory</a> ·
+    <a href="/feed">live feed</a> ·
     <a href="/shards">shards</a>
   </p>
 </main>
@@ -352,6 +370,14 @@
   var shardListEl = document.getElementById("shardList");
   var monolithLogEl = document.getElementById("monolithLog");
   var qEl = document.getElementById("q");
+  var smRoleEl = document.getElementById("smRole");
+  var smUnitEl = document.getElementById("smUnit");
+  var smLiveEl = document.getElementById("smLive");
+  var feedBtn = document.getElementById("feedBtn");
+  var feedBox = document.getElementById("feedBox");
+  function sharedMemoryAccess() {
+    return { role: smRoleEl.value, unit_id: smUnitEl.value.trim() || "anonymous", live_feed: !!smLiveEl.checked };
+  }
   var sendEl = document.getElementById("send");
   var answerEl = document.getElementById("answer");
 
@@ -569,7 +595,8 @@
       body: JSON.stringify({
         question: q,
         shard_id: activeMindEl.value === "hydra-source" ? undefined : activeMindEl.value,
-        mind_bundle: mindBundle || undefined
+        mind_bundle: mindBundle || undefined,
+        shared_memory: sharedMemoryAccess()
       })
     })
       .then(function (r) { return r.json().then(function (d) { return { ok: r.ok, d: d }; }); })
@@ -579,7 +606,10 @@
             saveBundle(x.d.mind_bundle);
             renderMonolith(x.d.mind_bundle);
           }
+          var sm = x.d.shared_memory || {};
           var meta =
+            "Shared memory: live feed " + (sm.switch || "?") + " · role " + (sm.role || "?") +
+            " · recalled " + (sm.recalled_count || 0) + " entr" + ((sm.recalled_count === 1) ? "y" : "ies") + "\n" +
             "Mind: " + x.d.mind_label + " (" + x.d.mind_id + ")" +
             " · Provider: " + x.d.provider +
             " · Receipts: " + x.d.receipts +
@@ -797,6 +827,22 @@
     speakReplyBtn.title = "Spoken replies are not available in this browser";
   }
 
+  feedBtn.addEventListener("click", function () {
+    feedBtn.disabled = true;
+    feedBox.textContent = "Checking Hydra live feed…";
+    fetch("/feed", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ mind_bundle: mindBundle || undefined, shared_memory: sharedMemoryAccess(), limit: 10 })
+    }).then(function (r) { return r.json(); }).then(function (d) {
+      if (d.mind_bundle) { saveBundle(d.mind_bundle); renderMonolith(d.mind_bundle); }
+      if (!d.live_feed) { feedBox.textContent = "Live feed switch OFF — Hydra feeds nothing."; return; }
+      if (!d.entries || !d.entries.length) { feedBox.textContent = "Live feed ON (" + d.role + "/" + d.unit_id + "). No permitted entries yet — ask Hydra, then check again."; return; }
+      feedBox.textContent = "LIVE FEED ON · " + d.role + "/" + d.unit_id + " · " + d.count + " permitted entries\n\n" +
+        d.entries.map(function (e) { return "[" + e.recorded_at + "] " + e.visibility + " · " + e.mind_id + "\nQ: " + e.question + "\nA: " + e.proposal; }).join("\n\n");
+    }).catch(function (e) { feedBox.textContent = "Live feed error: " + e; })
+      .then(function () { feedBtn.disabled = false; });
+  });
   sendEl.addEventListener("click", askHydra);
   refreshHealth();
   initShards();
@@ -818,14 +864,15 @@
 <li>Three phases per question: calculate (draft, premise named), recalculate (critique, error measured), variation (final full answer).</li>
 <li>Free models only, maximum price zero, paid fallback off. Any nonzero cost is treated as failure. Earlier paid routing cost at most $0.0057 total, found and bounded Dec 28, 2026.</li>
 <li>Every answer carries its measured error: elapsed seconds, word count, phases, fallback used or not, cost, actual model.</li>
-<li>Live state anyone can check: <a href="/health" style="color:#9fd8ff">health</a> · <a href="/memory" style="color:#9fd8ff">memory</a> · <a href="/shards" style="color:#9fd8ff">shards</a>.</li>
+<li>Live state anyone can check: <a href="/health" style="color:#9fd8ff">health</a> · <a href="/memory" style="color:#9fd8ff">memory</a> · <a href="/feed" style="color:#9fd8ff">live feed</a> · <a href="/shards" style="color:#9fd8ff">shards</a>.</li>
+<li><strong>Shared memory, extra switch (Dec 28, 2026):</strong> one shared memory for the whole Federation. Every unit — Roger's, a customer's, an education program's — accesses the same mind, Hydra controls what each role may recall (public / customer-own / education / federation), and the live-feed switch turns real-time feeding on or off. Ask with the switch on and Hydra recalls permitted entries before answering; Check Live Feed polls what your unit may see. Free v1 rides the hash-verified mind bundle at $0; role labels are claimed, not authenticated yet, and private memory is never fed until durable authenticated storage lands — free first, paid only at the lowest level if ever needed.</li>
 </ul>
 <h3 style="color:#e8c766">Honest limits — the error, named</h3>
 <ul>
 <li>Proposal-only: Hydra does not execute actions, spend money, or modify sealed canon. Execution is disabled.</li>
 <li>Answers are rich, structured proposals — not certified truth. Verify before acting.</li>
 <li>Free models are slow (about 30–35 seconds) and rate-limit unpredictably; if she falls back to her small local core, the reply says so.</li>
-<li>Memory on this host is ephemeral and resets; durable private memory is the next evolution.</li>
+<li>Shared memory v1 is bundle-carried plus host cache and resets with the host if no unit carries the bundle; durable authenticated cross-device storage is the next evolution, measured at $0 on free tiers first.</li>
 </ul>
 <p>Operational to the fullest capacity necessary to be living and functioning means: front and back end running, visible, documented, error measured — then evaluated and evolved, spiral by spiral. Perfection is achieved, never merely had.</p>
 </section>

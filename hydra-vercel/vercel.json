@@ -61,6 +61,14 @@
     {
       "source": "/api/merge",
       "destination": "/api/index?route=merge"
+    },
+    {
+      "source": "/feed",
+      "destination": "/api/index?route=feed"
+    },
+    {
+      "source": "/api/feed",
+      "destination": "/api/index?route=feed"
     }
   ]
 }
