@@ -20,9 +20,9 @@ from grounding import GROUNDING
 # also returned usable text at usage.cost 0 in a direct free-route test; the
 # rest are later free fallbacks for upstream rate limits.
 DEFAULT_MODELS = [
+    "nvidia/nemotron-3-nano-omni-30b-a3b-reasoning:free",
     "google/gemma-4-31b-it:free",
     "nvidia/nemotron-3.5-super-vl:free",
-    "nvidia/nemotron-3-nano-omni-30b-a3b-reasoning:free",
     "recursive/flint-v1.1:free",
     "liquid/lfm-3-1.7b:free",
     "google/gemma-4-26b-a4b-it:free",
@@ -128,6 +128,10 @@ class LiveProvider:
         return ProviderReply(text[:15000], self.provider_id, min(units, max_units))
 
     def propose(self, request, max_units):
+        # Each propose phase gets its own time budget. A single deadline set at
+        # construction is shared by calculate, recalculate, and variation, so a
+        # slow first phase starves the later ones into the local fallback.
+        self.deadline = time.monotonic() + TOTAL_BUDGET_S
         last = None
         for model in self._ordered():
             remaining = self.deadline - time.monotonic()
