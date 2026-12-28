@@ -5,17 +5,14 @@ memory; each individual unit still has to access it; Hydra controls what is
 accessed and turns on a live-time feed when necessary. Same system, extra
 switch. Evolution, adaptable to the full Federation.
 
-Free v1 transport (cost $0): the hash-verified mind_bundle token each unit
-carries, plus this host's best-effort /tmp cache, read by polling /feed.
-That gives real recall across Hydra units that share a bundle today, with
-no new account, no secret, and no paid substrate. It is NOT yet a durable
-cross-device database and role/unit are claimed labels, not authenticated
-identity -- so this switch controls what Hydra feeds into context and the
-live feed, it is not a secrecy boundary. Private entries are therefore
-never fed or injected in v1. Durable authenticated storage is the next
-spiral (free tiers measured Dec 28, 2026; see packet), paid only at the
-lowest integrated level if free limits are ever exceeded, with Roger's
-word naming paid use and a limit first.
+Phase 2 (Dec 28, 2026, Roger: finish, go): durable authenticated storage
+landed at $0 -- private Vercel Blob store behind the nhcf-hydra-memory
+service; enrolled units hold bearer tokens (hash only stored);
+public/customer/education self-enroll, federation/roger bootstrap-only;
+private entries owner-only. The hash-verified mind_bundle remains the
+portable fallback when the durable store is unreachable, named in every
+reply. Paid only at the lowest integrated level if free limits are ever
+exceeded, with Roger's word naming paid use and a limit first.
 """
 from __future__ import annotations
 
@@ -24,22 +21,22 @@ import re
 ROLES = ("public", "customer", "education", "federation", "roger")
 VISIBILITIES = ("public", "education", "federation", "customer", "private")
 
-# What each role may read through Hydra's switch. Private: nobody in v1,
-# because there is no authenticated identity yet to prove ownership.
+# What each role may read through Hydra's switch. Private and customer
+# entries: owning authenticated unit only (phase 2 identity).
 _READ = {
-    "public": {"public"},
-    "customer": {"public", "customer"},  # customer = own unit only, below
-    "education": {"public", "education", "federation"},
-    "federation": {"public", "education", "federation"},
-    "roger": {"public", "education", "federation", "customer"},
+    "public": {"public", "private"},
+    "customer": {"public", "customer", "private"},
+    "education": {"public", "education", "federation", "private"},
+    "federation": {"public", "education", "federation", "private"},
+    "roger": {"public", "education", "federation", "customer", "private"},
 }
 # What visibility each role may write. Hydra caps the request: a public
 # unit cannot mint federation memory, a customer cannot mint public canon.
 _WRITE = {
-    "public": {"public"},
-    "customer": {"customer", "public"},
-    "education": {"education", "public"},
-    "federation": {"federation", "education", "public"},
+    "public": {"public", "private"},
+    "customer": {"customer", "public", "private"},
+    "education": {"education", "public", "private"},
+    "federation": {"federation", "education", "public", "private"},
     "roger": {"federation", "education", "public", "customer", "private"},
 }
 _DEFAULT_WRITE = {
@@ -91,13 +88,16 @@ def entry_visibility(entry: dict) -> str:
 
 def can_read(entry: dict, access: dict) -> bool:
     visibility = entry_visibility(entry)
-    if visibility == "private":
-        return False  # v1: no authenticated identity, never fed/injected
     if visibility not in _READ.get(access["role"], {"public"}):
         return False
-    if visibility == "customer" and access["role"] == "customer":
-        owner = (entry.get("access") or {}).get("unit_id")
-        return bool(owner) and owner == access["unit_id"]
+    if visibility in ("customer", "private"):
+        if visibility == "customer" and access["role"] == "roger":
+            return True
+        eaccess = entry.get("access") if isinstance(entry.get("access"), dict) else {}
+        owner = eaccess.get("unit_id") or entry.get("unit_id")
+        owner_role = eaccess.get("role") or entry.get("role")
+        return bool(access.get("authenticated")) and owner == access["unit_id"] \
+            and owner_role == access["role"]
     return True
 
 
@@ -151,9 +151,9 @@ def live_feed(bundle: dict, access: dict, *, since=None, limit=20) -> dict:
         "live_feed": access["live_feed"],
         "role": access["role"],
         "unit_id": access["unit_id"],
-        "authenticated": False,
-        "transport": "polling+bundle-token",
-        "durable": False,
+        "authenticated": bool(access.get("authenticated")),
+        "transport": "polling+durable-blob+bundle-fallback",
+        "durable": True,
         "cost_usd": 0,
     }
     if not access["live_feed"]:
@@ -236,10 +236,12 @@ def status() -> dict:
         "live_feed_switch": True,
         "roles": list(ROLES),
         "visibilities": list(VISIBILITIES),
-        "transport": "polling+bundle-token",
-        "durable": False,
-        "authenticated_identity": False,
-        "private_fed": False,
+        "transport": "polling+durable-blob+bundle-fallback",
+        "durable": True,
+        "authenticated_identity": True,
+        "enrollable_roles": ["public", "customer", "education"],
+        "bootstrap_only_roles": ["federation", "roger"],
+        "private_owner_only": True,
         "cost_usd": 0,
         "evolution": "shared memory + access control + live feed; adaptable "
                      "to every Federation division with the same switch",

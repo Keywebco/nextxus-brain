@@ -26,6 +26,7 @@ from monolith import MonolithError, MonolithTamperError  # noqa: E402
 from service import (  # noqa: E402
     MAX_BODY_BYTES,
     ask,
+    enroll_payload,
     feed_payload,
     health_payload,
     memory_payload,
@@ -40,7 +41,7 @@ try:
 except Exception:
     _FALLBACK_FACE_HTML = b"<!doctype html><html><body>Hydra</body></html>"
 
-VALID_ROUTES = ("health", "memory", "ask", "face", "split", "shards", "merge", "feed")
+VALID_ROUTES = ("health", "memory", "ask", "face", "split", "shards", "merge", "feed", "enroll")
 
 
 def _route(raw_path: str):
@@ -52,7 +53,7 @@ def _route(raw_path: str):
         return route
     if path.startswith("/media/"):
         return "media"
-    for name in ("health", "memory", "ask", "split", "shards", "merge", "feed"):
+    for name in ("health", "memory", "ask", "split", "shards", "merge", "feed", "enroll"):
         if path in (f"/{name}", f"/api/{name}"):
             return name
     if path in ("/", "/index.html"):
@@ -128,13 +129,15 @@ class handler(BaseHTTPRequestHandler):
                 limit = int(q.get("limit") or 20)
             except ValueError:
                 limit = 20
-            self._send(200, feed_payload(access_raw=q, since=q.get("since"), limit=limit))
+            auth = self.headers.get("Authorization") or ""
+            token = auth[7:].strip() if auth.lower().startswith("bearer ") else None
+            self._send(200, feed_payload(access_raw=q, since=q.get("since"), limit=limit, auth_token=token))
         else:
             self._send(404, {"error": "not found"})
 
     def do_POST(self):
         route = _route(self.path)
-        if route not in ("ask", "split", "merge", "shards", "feed"):
+        if route not in ("ask", "split", "merge", "shards", "feed", "enroll"):
             return self._send(404, {"error": "not found"})
         try:
             body = self._read_json()
@@ -166,6 +169,9 @@ class handler(BaseHTTPRequestHandler):
                     since=body.get("since"),
                     limit=body.get("limit") or 20,
                 ))
+            elif route == "enroll":
+                self._send(200, enroll_payload(
+                    role=body.get("role"), unit_id=body.get("unit_id")))
         except (MonolithTamperError, MonolithError, KeyError, ValueError, TypeError) as e:
             self._send(400, {"error": str(e)[:300]})
         except Exception as e:

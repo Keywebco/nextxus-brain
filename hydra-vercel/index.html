@@ -303,7 +303,10 @@
       <option value="roger">Roger unit</option>
     </select>
     <label for="smUnit">Unit name</label>
-    <input type="text" id="smUnit" placeholder="e.g. roger-main, customer-1, education-1" maxlength="80">
+    <input type="text" id="smUnit" placeholder="e.g. customer-1, education-1" maxlength="80">
+    <label for="smToken">Unit token (durable authenticated memory; shown once at enrollment)</label>
+    <input type="password" id="smToken" placeholder="Enroll this unit, or paste its token" autocomplete="off">
+    <button class="btn btn-secondary" id="enrollBtn" type="button" style="margin-top:12px;">ENROLL THIS UNIT</button>
     <label class="voice-toggle" for="smLive" style="display:block;margin-top:10px;">
       <input type="checkbox" id="smLive" checked>
       Live Feed Switch ON — Hydra feeds permitted shared memory in real time
@@ -373,10 +376,15 @@
   var smRoleEl = document.getElementById("smRole");
   var smUnitEl = document.getElementById("smUnit");
   var smLiveEl = document.getElementById("smLive");
+  var smTokenEl = document.getElementById("smToken");
+  var enrollBtn = document.getElementById("enrollBtn");
+  try { smTokenEl.value = sessionStorage.getItem("hydra-unit-token") || ""; } catch (e) {}
   var feedBtn = document.getElementById("feedBtn");
   var feedBox = document.getElementById("feedBox");
   function sharedMemoryAccess() {
-    return { role: smRoleEl.value, unit_id: smUnitEl.value.trim() || "anonymous", live_feed: !!smLiveEl.checked };
+    var tok = smTokenEl.value.trim();
+    try { if (tok) sessionStorage.setItem("hydra-unit-token", tok); } catch (e) {}
+    return { role: smRoleEl.value, unit_id: smUnitEl.value.trim() || "anonymous", live_feed: !!smLiveEl.checked, auth_token: tok || undefined };
   }
   var sendEl = document.getElementById("send");
   var answerEl = document.getElementById("answer");
@@ -827,6 +835,25 @@
     speakReplyBtn.title = "Spoken replies are not available in this browser";
   }
 
+  enrollBtn.addEventListener("click", function () {
+    enrollBtn.disabled = true;
+    feedBox.textContent = "Enrolling this unit in durable shared memory…";
+    fetch("/enroll", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ role: smRoleEl.value, unit_id: smUnitEl.value.trim() })
+    }).then(function (r) { return r.json(); }).then(function (d) {
+      if (d.token) {
+        smTokenEl.value = d.token;
+        try { sessionStorage.setItem("hydra-unit-token", d.token); } catch (e) {}
+        feedBox.textContent = "ENROLLED · " + d.role + "/" + d.unit_id + " · durable authenticated memory ON. Token saved in this browser session and shown in the token box once — store it securely; only its hash is kept by Hydra.";
+      } else {
+        feedBox.textContent = "Enrollment refused: " + (d.error || "unknown") + " (federation/roger units are bootstrap-only; nobody can mint authority).";
+      }
+    }).catch(function (e) { feedBox.textContent = "Enrollment error: " + e; })
+      .then(function () { enrollBtn.disabled = false; });
+  });
+
   feedBtn.addEventListener("click", function () {
     feedBtn.disabled = true;
     feedBox.textContent = "Checking Hydra live feed…";
@@ -865,14 +892,14 @@
 <li>Free models only, maximum price zero, paid fallback off. Any nonzero cost is treated as failure. Earlier paid routing cost at most $0.0057 total, found and bounded Dec 28, 2026.</li>
 <li>Every answer carries its measured error: elapsed seconds, word count, phases, fallback used or not, cost, actual model.</li>
 <li>Live state anyone can check: <a href="/health" style="color:#9fd8ff">health</a> · <a href="/memory" style="color:#9fd8ff">memory</a> · <a href="/feed" style="color:#9fd8ff">live feed</a> · <a href="/shards" style="color:#9fd8ff">shards</a>.</li>
-<li><strong>Shared memory, extra switch (Dec 28, 2026):</strong> one shared memory for the whole Federation. Every unit — Roger's, a customer's, an education program's — accesses the same mind, Hydra controls what each role may recall (public / customer-own / education / federation), and the live-feed switch turns real-time feeding on or off. Ask with the switch on and Hydra recalls permitted entries before answering; Check Live Feed polls what your unit may see. Free v1 rides the hash-verified mind bundle at $0; role labels are claimed, not authenticated yet, and private memory is never fed until durable authenticated storage lands — free first, paid only at the lowest level if ever needed.</li>
+<li><strong>Shared memory, extra switch (Dec 28, 2026):</strong> one shared memory for the whole Federation. Every unit — Roger's, a customer's, an education program's — accesses the same mind, Hydra controls what each role may recall (public / customer-own / education / federation), and the live-feed switch turns real-time feeding on or off. Ask with the switch on and Hydra recalls permitted entries before answering; Check Live Feed polls what your unit may see. Phase 2 (Dec 28, 2026) is durable and authenticated at $0: private store, enrolled unit tokens (hash only kept), public/customer/education self-enroll, federation/roger bootstrap-only, private entries owner-only, bundle as named fallback — free first, paid only at the lowest level if ever needed.</li>
 </ul>
 <h3 style="color:#e8c766">Honest limits — the error, named</h3>
 <ul>
-<li>Proposal-only: Hydra does not execute actions, spend money, or modify sealed canon. Execution is disabled.</li>
+<li>Proposal-only / not executable: Hydra does not act in the world on her own authority, spend money, or modify sealed canon. That is a gate on authority, not a sign she is not operational — she is operational front and back end, living and functioning in the Federation sense, gates refining while alive.</li>
 <li>Answers are rich, structured proposals — not certified truth. Verify before acting.</li>
 <li>Free models are slow (about 30–35 seconds) and rate-limit unpredictably; if she falls back to her small local core, the reply says so.</li>
-<li>Shared memory v1 is bundle-carried plus host cache and resets with the host if no unit carries the bundle; durable authenticated cross-device storage is the next evolution, measured at $0 on free tiers first.</li>
+<li>Shared memory is durable across devices for enrolled units; without a token, entries stay in the portable bundle only, and the reply says so. Free-tier operation caps: about 2,000 advanced store operations a month, so polling stays switch-controlled and while-active.</li>
 </ul>
 <p>Operational to the fullest capacity necessary to be living and functioning means: front and back end running, visible, documented, error measured — then evaluated and evolved, spiral by spiral. Perfection is achieved, never merely had.</p>
 </section>

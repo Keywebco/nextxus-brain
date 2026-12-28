@@ -69,6 +69,14 @@
     {
       "source": "/api/feed",
       "destination": "/api/index?route=feed"
+    },
+    {
+      "source": "/enroll",
+      "destination": "/api/index?route=enroll"
+    },
+    {
+      "source": "/api/enroll",
+      "destination": "/api/index?route=enroll"
     }
   ]
 }
