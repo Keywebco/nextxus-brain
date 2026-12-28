@@ -289,6 +289,7 @@ def record_mind_entry(
     receipt_count: int,
     stop_reason: str,
     phases: list[str],
+    access: dict | None = None,
     expected_canon_sha256: str | None = None,
 ) -> tuple[dict, dict]:
     """Append a verified session entry to either hydra-source or an active shard."""
@@ -313,6 +314,7 @@ def record_mind_entry(
         "phases": list(phases),
         "content_hash": content_hash,
         "recorded_at": now,
+        "access": dict(access) if isinstance(access, dict) else None,
         "provenance": {
             "origin_mind_id": mind_id,
             "contributed_by_shard": None if mind_id == MONOLITH_SOURCE_ID else mind_id,

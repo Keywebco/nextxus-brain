@@ -8,6 +8,8 @@ Endpoints:
   POST /ask      {"question": "...", "shard_id": optional, "mind_bundle": optional}
   POST /split    {"label": optional, "parent_id": optional, "purpose": optional, "mind_bundle": optional}
   POST /merge    {"shard_id": optional, "mind_bundle": optional}
+  GET/POST /feed shared-memory live feed (Hydra access switch; ?live_feed=0 turns it off)
+  POST /ask also accepts "shared_memory": {"role","unit_id","live_feed","visibility"}
 Bind 127.0.0.1 locally; host sets HYDRA_HOST=0.0.0.0 + PORT + optional OPENROUTER_API_KEY secret."""
 from __future__ import annotations
 
@@ -36,6 +38,13 @@ from monolith import (
 )
 from offline_integration import manifest_anchor
 from recovery_checkpoint import make_checkpoint
+from shared_memory import (
+    context_block,
+    live_feed as shared_live_feed,
+    normalize_access,
+    select_context,
+    status as shared_memory_status,
+)
 
 ROOT = Path(__file__).resolve().parent.parent
 MEM = Path(os.environ.get("HYDRA_MEMORY_DIR", ROOT / "private-memory"))
@@ -127,6 +136,7 @@ def health_payload() -> dict:
         "memory": STATE.exists() or MONOLITH_STATE.exists(),
         "approximation_system": "faith-pi: premise named, finite approximation "
                                 "inside tolerance, error measured, reversible, evolved",
+        "shared_memory": shared_memory_status(),
     }
 
 
@@ -147,6 +157,17 @@ def memory_payload() -> dict:
 def shards_status(mind_bundle: dict | None = None) -> dict:
     bundle = load_or_init_bundle(MONOLITH_STATE, ANCHOR, incoming_bundle=mind_bundle)
     return list_shards(bundle, expected_canon_sha256=ANCHOR)
+
+
+def feed_payload(mind_bundle: dict | None = None, access_raw: dict | None = None,
+                 since: str | None = None, limit: int = 20) -> dict:
+    """Shared-memory live feed: Hydra controls what this unit may access."""
+    bundle = load_or_init_bundle(MONOLITH_STATE, ANCHOR, incoming_bundle=mind_bundle)
+    access = normalize_access(access_raw)
+    out = shared_live_feed(bundle, access, since=since, limit=limit)
+    out["bundle_hash"] = bundle["bundle_hash"]
+    out["mind_bundle"] = bundle
+    return out
 
 
 def split(
@@ -204,15 +225,20 @@ def ask(
     *,
     shard_id: str | None = None,
     mind_bundle: dict | None = None,
+    shared_memory: dict | None = None,
 ) -> dict:
     bundle = load_or_init_bundle(MONOLITH_STATE, ANCHOR, incoming_bundle=mind_bundle)
+    access = normalize_access(shared_memory)
+    recalled = select_context(bundle, access, question)
+    block = context_block(recalled)
+    effective_question = f"{block}\n\nQUESTION: {question}" if block else question
     ctx = get_mind_context(bundle, shard_id=shard_id, expected_canon_sha256=ANCHOR)
     target_mind_id = ctx["mind_id"]
     instance_id = "hydraen-alpha" if target_mind_id == MONOLITH_SOURCE_ID else f"hydraen-alpha:{target_mind_id}"
 
     _t0 = time.monotonic()
     result, provider_id, openrouter_ready, fallback_used, fallback_reason, provider_meta = _run_executive(
-        question, instance_id=instance_id, mind_context=ctx
+        effective_question, instance_id=instance_id, mind_context=ctx
     )
     _elapsed = round(time.monotonic() - _t0, 1)
 
@@ -234,6 +260,19 @@ def ask(
         "shard_id": ctx["shard_id"],
         "mind_kind": ctx["mind_kind"],
         "mind_label": ctx["label"],
+        "shared_memory": {
+            "live_feed": access["live_feed"],
+            "switch": "on" if access["live_feed"] else "off",
+            "role": access["role"],
+            "unit_id": access["unit_id"],
+            "visibility_written": access["visibility"],
+            "authenticated": False,
+            "recalled_entry_ids": [e.get("entry_id") for e in recalled],
+            "recalled_count": len(recalled),
+            "transport": "polling+bundle-token",
+            "durable": False,
+            "cost_usd": 0,
+        },
     }
     if fallback_reason:
         out["fallback_reason"] = fallback_reason
@@ -294,6 +333,7 @@ def ask(
         receipt_count=len(result.journal.entries),
         stop_reason=result.stop_reason,
         phases=list(result.phases),
+        access=access,
         expected_canon_sha256=ANCHOR,
     )
     save_bundle(MONOLITH_STATE, new_bundle)
@@ -333,6 +373,11 @@ class H(BaseHTTPRequestHandler):
             self._send(200, memory_payload())
         elif self.path in ("/shards", "/api/shards"):
             self._send(200, shards_status())
+        elif self.path.startswith(("/feed", "/api/feed")):
+            from urllib.parse import parse_qs, urlparse
+            q = {k: v[0] for k, v in parse_qs(urlparse(self.path).query).items()}
+            self._send(200, feed_payload(access_raw=q, since=q.get("since"),
+                                         limit=int(q.get("limit") or 20)))
         else:
             self._send(404, {"error": "not found"})
 
@@ -344,6 +389,7 @@ class H(BaseHTTPRequestHandler):
                     body["question"],
                     shard_id=body.get("shard_id"),
                     mind_bundle=body.get("mind_bundle"),
+                    shared_memory=body.get("shared_memory"),
                 ))
             elif self.path in ("/split", "/api/split"):
                 self._send(200, split(
@@ -359,6 +405,13 @@ class H(BaseHTTPRequestHandler):
                 ))
             elif self.path in ("/shards", "/api/shards"):
                 self._send(200, shards_status(mind_bundle=body.get("mind_bundle")))
+            elif self.path in ("/feed", "/api/feed"):
+                self._send(200, feed_payload(
+                    mind_bundle=body.get("mind_bundle"),
+                    access_raw=body.get("shared_memory") or body,
+                    since=body.get("since"),
+                    limit=body.get("limit") or 20,
+                ))
             else:
                 self._send(404, {"error": "not found"})
         except (MonolithTamperError, MonolithError, KeyError, ValueError, TypeError) as e:

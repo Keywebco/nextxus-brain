@@ -5,7 +5,7 @@ Memory is ephemeral /tmp on Vercel; stateless hash-verified mind_bundle tokens
 keep split -> independent ask -> merge consistent across serverless invocations.
 
 Routing: Vercel rewrites /, /index.html, /health, /memory, /ask, /split,
-/shards, and /merge to this function with ?route=... while /media/*.mp4 is
+/shards, /merge, and /feed (shared-memory live feed, Hydra access switch) to this function with ?route=... while /media/*.mp4 is
 served directly as static CDN files (and also supported here for local testing)."""
 from __future__ import annotations
 
@@ -26,6 +26,7 @@ from monolith import MonolithError, MonolithTamperError  # noqa: E402
 from service import (  # noqa: E402
     MAX_BODY_BYTES,
     ask,
+    feed_payload,
     health_payload,
     memory_payload,
     merge,
@@ -39,7 +40,7 @@ try:
 except Exception:
     _FALLBACK_FACE_HTML = b"<!doctype html><html><body>Hydra</body></html>"
 
-VALID_ROUTES = ("health", "memory", "ask", "face", "split", "shards", "merge")
+VALID_ROUTES = ("health", "memory", "ask", "face", "split", "shards", "merge", "feed")
 
 
 def _route(raw_path: str):
@@ -51,7 +52,7 @@ def _route(raw_path: str):
         return route
     if path.startswith("/media/"):
         return "media"
-    for name in ("health", "memory", "ask", "split", "shards", "merge"):
+    for name in ("health", "memory", "ask", "split", "shards", "merge", "feed"):
         if path in (f"/{name}", f"/api/{name}"):
             return name
     if path in ("/", "/index.html"):
@@ -121,12 +122,19 @@ class handler(BaseHTTPRequestHandler):
             self._send(200, memory_payload())
         elif route == "shards":
             self._send(200, shards_status())
+        elif route == "feed":
+            q = {k: v[0] for k, v in parse_qs(urlparse(self.path).query).items()}
+            try:
+                limit = int(q.get("limit") or 20)
+            except ValueError:
+                limit = 20
+            self._send(200, feed_payload(access_raw=q, since=q.get("since"), limit=limit))
         else:
             self._send(404, {"error": "not found"})
 
     def do_POST(self):
         route = _route(self.path)
-        if route not in ("ask", "split", "merge", "shards"):
+        if route not in ("ask", "split", "merge", "shards", "feed"):
             return self._send(404, {"error": "not found"})
         try:
             body = self._read_json()
@@ -135,6 +143,7 @@ class handler(BaseHTTPRequestHandler):
                     body["question"],
                     shard_id=body.get("shard_id"),
                     mind_bundle=body.get("mind_bundle"),
+                    shared_memory=body.get("shared_memory"),
                 ))
             elif route == "split":
                 self._send(200, split(
@@ -150,6 +159,13 @@ class handler(BaseHTTPRequestHandler):
                 ))
             elif route == "shards":
                 self._send(200, shards_status(mind_bundle=body.get("mind_bundle")))
+            elif route == "feed":
+                self._send(200, feed_payload(
+                    mind_bundle=body.get("mind_bundle"),
+                    access_raw=body.get("shared_memory") or body,
+                    since=body.get("since"),
+                    limit=body.get("limit") or 20,
+                ))
         except (MonolithTamperError, MonolithError, KeyError, ValueError, TypeError) as e:
             self._send(400, {"error": str(e)[:300]})
         except Exception as e:
