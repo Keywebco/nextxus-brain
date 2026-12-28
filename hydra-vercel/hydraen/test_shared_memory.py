@@ -26,7 +26,7 @@ def bundle_with_entries():
          "Federation board state?", "Federation answer."),
         ({"role": "roger", "unit_id": "roger-main", "live_feed": True,
           "visibility": "private"},
-         "Roger's private note?", "Never fed in v1."),
+         "Roger's private note?", "Owner only, authenticated."),
     ]
     for raw, q, a in specs:
         access = normalize_access(raw)
@@ -42,8 +42,10 @@ class SharedMemoryTests(unittest.TestCase):
     def setUp(self):
         self.bundle = bundle_with_entries()
 
-    def feed_questions(self, raw):
-        out = live_feed(self.bundle, normalize_access(raw))
+    def feed_questions(self, raw, authenticated=False):
+        access = normalize_access(raw)
+        access["authenticated"] = authenticated  # set by service after token verify
+        out = live_feed(self.bundle, access)
         return [e["question"] for e in out["entries"]], out
 
     def test_public_sees_only_public(self):
@@ -51,8 +53,11 @@ class SharedMemoryTests(unittest.TestCase):
         self.assertEqual(qs, ["What is the dragon story?"])
 
     def test_customer_sees_own_not_others(self):
-        qs, _ = self.feed_questions({"role": "customer", "unit_id": "customer-1"})
+        qs, _ = self.feed_questions({"role": "customer", "unit_id": "customer-1"},
+                                    authenticated=True)
         self.assertIn("My order status?", qs)
+        qs_anon, _ = self.feed_questions({"role": "customer", "unit_id": "customer-1"})
+        self.assertNotIn("My order status?", qs_anon)
         qs2, _ = self.feed_questions({"role": "customer", "unit_id": "customer-2"})
         self.assertNotIn("My order status?", qs2)
 
@@ -62,10 +67,13 @@ class SharedMemoryTests(unittest.TestCase):
         self.assertIn("Federation board state?", qs)
         self.assertNotIn("My order status?", qs)
 
-    def test_private_never_fed_even_to_roger(self):
+    def test_private_owner_only_authenticated(self):
         for role in ("public", "customer", "education", "federation", "roger"):
             qs, _ = self.feed_questions({"role": role, "unit_id": "roger-main"})
             self.assertNotIn("Roger's private note?", qs, role)
+        qs, _ = self.feed_questions({"role": "roger", "unit_id": "roger-main"},
+                                    authenticated=True)
+        self.assertIn("Roger's private note?", qs)
 
     def test_switch_off_feeds_nothing(self):
         out = live_feed(self.bundle, normalize_access(

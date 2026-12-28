@@ -16,6 +16,8 @@ from __future__ import annotations
 import json
 import os
 import time
+import urllib.error
+import urllib.request
 from datetime import datetime, timezone
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
@@ -114,6 +116,56 @@ def _run_executive(question: str, *, instance_id: str, mind_context: dict):
     return result, local.provider_id, openrouter_ready, fallback_used, fallback_reason, provider_meta
 
 
+MEMORY_API = os.environ.get(
+    "HYDRA_MEMORY_API_URL",
+    "https://nextxus-free-satellites.vercel.app/api/hydra-memory")
+
+
+def _memory_call(action, body=None, token=None, timeout=12):
+    """Call the durable authenticated memory service. Returns (status, dict)
+    or (None, error-dict) when unreachable -- bundle fallback then applies,
+    named in the reply, never hidden."""
+    req = urllib.request.Request(
+        f"{MEMORY_API}?action={action}", method="POST",
+        data=json.dumps(body or {}).encode("utf-8"),
+        headers={"Content-Type": "application/json",
+                 **({"Authorization": f"Bearer {token}"} if token else {})})
+    try:
+        with urllib.request.urlopen(req, timeout=timeout) as resp:
+            return resp.status, json.loads(resp.read().decode("utf-8"))
+    except urllib.error.HTTPError as e:
+        try:
+            return e.code, json.loads(e.read().decode("utf-8"))
+        except Exception:
+            return e.code, {"ok": False, "error": f"memory service HTTP {e.code}"}
+    except Exception as e:
+        return None, {"ok": False, "error": f"memory service unreachable: {str(e)[:160]}"}
+
+
+def enroll_payload(role=None, unit_id=None) -> dict:
+    """Enroll a unit in durable memory; token shown once to that unit."""
+    status, out = _memory_call("enroll", {"role": role, "unit_id": unit_id})
+    if status is None:
+        return {"ok": False, "durable": False, **out}
+    return out
+
+
+def _durable_identity(access, token):
+    """Verify token with the memory service; identity comes from the
+    service, never from claimed role/unit labels."""
+    if not token:
+        return access, None
+    status, out = _memory_call(
+        "feed", {"live_feed": False, "limit": 1}, token=token)
+    if status == 200 and out.get("authenticated"):
+        verified = dict(access)
+        verified["role"] = out.get("role") or access["role"]
+        verified["unit_id"] = out.get("unit_id") or access["unit_id"]
+        verified["authenticated"] = True
+        return verified, out
+    return access, out
+
+
 def health_payload() -> dict:
     bundle = load_or_init_bundle(MONOLITH_STATE, ANCHOR)
     active_shards = sum(1 for s in bundle["shards"].values() if s["status"] == "active")
@@ -133,6 +185,11 @@ def health_payload() -> dict:
         "active_shards": active_shards,
         "total_shards": len(bundle["shards"]),
         "execution_allowed": False,
+        "execution_note": "not executable means Hydra proposes and does not "
+                          "act in the world on her own authority; she is "
+                          "operational front and back end, living and "
+                          "functioning in the Federation sense, gates "
+                          "refining while alive",
         "memory": STATE.exists() or MONOLITH_STATE.exists(),
         "approximation_system": "faith-pi: premise named, finite approximation "
                                 "inside tolerance, error measured, reversible, evolved",
@@ -160,11 +217,41 @@ def shards_status(mind_bundle: dict | None = None) -> dict:
 
 
 def feed_payload(mind_bundle: dict | None = None, access_raw: dict | None = None,
-                 since: str | None = None, limit: int = 20) -> dict:
-    """Shared-memory live feed: Hydra controls what this unit may access."""
+                 since: str | None = None, limit: int = 20,
+                 auth_token: str | None = None) -> dict:
+    """Shared-memory live feed: durable store merged with bundle fallback.
+    Hydra controls what this unit may access; identity is verified by the
+    memory service when a unit token is presented."""
     bundle = load_or_init_bundle(MONOLITH_STATE, ANCHOR, incoming_bundle=mind_bundle)
     access = normalize_access(access_raw)
+    token = auth_token or (access_raw or {}).get("auth_token")
+    access, _identity = _durable_identity(access, token)
     out = shared_live_feed(bundle, access, since=since, limit=limit)
+    durable_status, durable = (None, {"ok": False, "error": "switch off"})
+    if access["live_feed"]:
+        durable_status, durable = _memory_call(
+            "feed", {"live_feed": True, "since": since, "limit": limit},
+            token=token)
+    if durable_status == 200 and durable.get("ok"):
+        seen = {e.get("entry_id") for e in out["entries"]}
+        merged = list(out["entries"]) + [
+            e for e in durable.get("entries", []) if e.get("entry_id") not in seen]
+        merged.sort(key=lambda e: (str(e.get("recorded_at") or ""),
+                                   str(e.get("entry_id") or "")))
+        out["entries"] = merged[-max(1, min(50, int(limit or 20))):]
+        out["count"] = len(out["entries"])
+        out["durable"] = True
+        out["durable_entries"] = len(durable.get("entries", []))
+        out["authenticated"] = bool(durable.get("authenticated"))
+        out["role"] = durable.get("role") or out["role"]
+        out["unit_id"] = durable.get("unit_id") or out["unit_id"]
+        if out["entries"]:
+            last = out["entries"][-1]
+            out["next_cursor"] = f"{last.get('recorded_at')}|{last.get('entry_id')}"
+    else:
+        out["durable"] = False
+        out["durable_error"] = durable.get("error")
+        out["note"] = "durable store unreachable; bundle fallback only, named not hidden"
     out["bundle_hash"] = bundle["bundle_hash"]
     out["mind_bundle"] = bundle
     return out
@@ -229,7 +316,30 @@ def ask(
 ) -> dict:
     bundle = load_or_init_bundle(MONOLITH_STATE, ANCHOR, incoming_bundle=mind_bundle)
     access = normalize_access(shared_memory)
+    token = (shared_memory or {}).get("auth_token")
+    access, _identity = _durable_identity(access, token)
     recalled = select_context(bundle, access, question)
+    durable_recalled = []
+    durable_error = None
+    if access["live_feed"]:
+        d_status, d_out = _memory_call(
+            "recall", {"question": question, "live_feed": True,
+                       "max_entries": 5}, token=token)
+        if d_status == 200 and d_out.get("ok"):
+            durable_recalled = d_out.get("entries", [])
+            if d_out.get("authenticated"):
+                access["authenticated"] = True
+                access["role"] = d_out.get("role") or access["role"]
+                access["unit_id"] = d_out.get("unit_id") or access["unit_id"]
+        else:
+            durable_error = d_out.get("error")
+    _seen = {e.get("entry_id") for e in recalled}
+    for _e in durable_recalled:
+        if _e.get("entry_id") not in _seen:
+            recalled.append({**_e, "access": {
+                "visibility": _e.get("visibility"), "unit_id": _e.get("unit_id"),
+                "role": _e.get("role")}})
+    recalled = recalled[-5:]
     block = context_block(recalled)
     effective_question = f"{block}\n\nQUESTION: {question}" if block else question
     ctx = get_mind_context(bundle, shard_id=shard_id, expected_canon_sha256=ANCHOR)
@@ -266,11 +376,12 @@ def ask(
             "role": access["role"],
             "unit_id": access["unit_id"],
             "visibility_written": access["visibility"],
-            "authenticated": False,
+            "authenticated": bool(access.get("authenticated")),
             "recalled_entry_ids": [e.get("entry_id") for e in recalled],
             "recalled_count": len(recalled),
-            "transport": "polling+bundle-token",
-            "durable": False,
+            "durable_recalled_count": len(durable_recalled),
+            "transport": "polling+durable-blob+bundle-fallback",
+            "durable": durable_error is None,
             "cost_usd": 0,
         },
     }
@@ -337,6 +448,24 @@ def ask(
         expected_canon_sha256=ANCHOR,
     )
     save_bundle(MONOLITH_STATE, new_bundle)
+    if token:
+        w_status, w_out = _memory_call("entries", {
+            "entry_id": entry["entry_id"], "mind_id": target_mind_id,
+            "question": question, "proposal": result.proposal,
+            "visibility": access["visibility"], "provider": provider_id,
+            "content_hash": entry.get("content_hash"),
+            "recorded_at": entry.get("recorded_at")}, token=token)
+        out["shared_memory"]["durable_write"] = bool(
+            w_status == 200 and w_out.get("ok"))
+        if not out["shared_memory"]["durable_write"]:
+            out["shared_memory"]["durable_write_error"] = w_out.get("error")
+    else:
+        out["shared_memory"]["durable_write"] = False
+        out["shared_memory"]["durable_write_note"] = (
+            "no unit token; entry kept in bundle only. Enroll this unit "
+            "for durable authenticated memory.")
+    if durable_error:
+        out["shared_memory"]["durable_error"] = durable_error
     out.update({
         "entry_id": entry["entry_id"],
         "active_shards": sum(1 for s in new_bundle["shards"].values() if s["status"] == "active"),
@@ -412,6 +541,9 @@ class H(BaseHTTPRequestHandler):
                     since=body.get("since"),
                     limit=body.get("limit") or 20,
                 ))
+            elif self.path in ("/enroll", "/api/enroll"):
+                self._send(200, enroll_payload(
+                    role=body.get("role"), unit_id=body.get("unit_id")))
             else:
                 self._send(404, {"error": "not found"})
         except (MonolithTamperError, MonolithError, KeyError, ValueError, TypeError) as e:
