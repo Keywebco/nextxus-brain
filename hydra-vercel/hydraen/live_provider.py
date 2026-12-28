@@ -19,18 +19,23 @@ from grounding import GROUNDING
 # below was listed with prompt price 0 and completion price 0. The first four
 # also returned usable text at usage.cost 0 in a direct free-route test; the
 # rest are later free fallbacks for upstream rate limits.
+# Order re-measured Dec 28, 2026 (faith/pi operational tolerance test):
+# Nemotron Nano free answered 388 words in ~15s at cost 0 once reasoning was
+# capped; openrouter/free answered 548 words in ~21s. Gemma/GLM were
+# rate-limited that day; Liquid returned empty (reasoning ate the whole
+# token budget), so it sits last. All IDs remain :free / openrouter/free.
 DEFAULT_MODELS = [
     "nvidia/nemotron-3-nano-omni-30b-a3b-reasoning:free",
+    "openrouter/free",
     "google/gemma-4-31b-it:free",
     "nvidia/nemotron-3.5-super-vl:free",
+    "z-ai/glm-5.3:free",
+    "google/gemma-4-26b-a4b-it:free",
     "recursive/flint-v1.1:free",
     "liquid/lfm-3-1.7b:free",
-    "google/gemma-4-26b-a4b-it:free",
-    "z-ai/glm-5.3:free",
-    "openrouter/free",
 ]
-ATTEMPT_TIMEOUT_S = float(os.environ.get("HYDRA_OPENROUTER_TIMEOUT", "9"))
-TOTAL_BUDGET_S = float(os.environ.get("HYDRA_OPENROUTER_BUDGET", "24"))
+ATTEMPT_TIMEOUT_S = float(os.environ.get("HYDRA_OPENROUTER_TIMEOUT", "18"))
+TOTAL_BUDGET_S = float(os.environ.get("HYDRA_OPENROUTER_BUDGET", "20"))
 
 
 def _valid_model(m):
@@ -86,9 +91,15 @@ class LiveProvider:
     def _propose_one(self, request, max_units, model, timeout):
         if not _free_model(model):
             raise ValueError("Hydra OpenRouter route is free-only; paid model rejected")
+        # Faith/pi tolerance, measured Dec 28, 2026: uncapped reasoning ate
+        # the whole 1024-token budget and returned empty/thin answers
+        # (finish=length). Cap hidden reasoning at 128 tokens and give the
+        # visible answer at least 2048, so the approximation arrives rich
+        # inside the operational time tolerance instead of not arriving.
         body = json.dumps({"model": model,
             "messages": [{"role": "system", "content": GROUNDING}, {"role": "user", "content": request}],
-            "max_tokens": int(max_units), "temperature": 0.4, "reasoning": {"exclude": True},
+            "max_tokens": max(int(max_units), 2048), "temperature": 0.5,
+            "reasoning": {"max_tokens": 128, "exclude": True},
             "provider": {"max_price": {"prompt": 0, "completion": 0}}}).encode()
         req = urllib.request.Request("https://openrouter.ai/api/v1/chat/completions",
             data=body, headers={"Content-Type": "application/json",

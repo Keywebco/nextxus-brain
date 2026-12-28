@@ -104,10 +104,23 @@ class AlphaExecutive:
             if reserved + per_call_units > max_total_units:
                 return result("budget_exhausted")
             histories = "\n".join(f"{p}: {r.claim}" for p, r in zip(completed, journal.entries))
+            # Faith/pi approximation (Roger, Dec 28, 2026): premise named,
+            # finite approximation inside tolerance, error measured not
+            # hidden, reversible, evolved each iteration. Early phases stay
+            # brief so the final phase can be rich inside the time tolerance.
             instruction = {
-                "calculate": "Propose an answer. Separate observations, assumptions, and uncertainty.",
-                "recalculate": "Critique the draft. Check contradictions, missing evidence and alternatives. Do not merely agree.",
-                "variation": "Propose an improved answer, preserving meaningful dissent and unknowns. Do not assert verification.",
+                "calculate": ("Draft the answer briefly (about 200 words). Name the premise, "
+                              "separate observations, assumptions, and uncertainty."),
+                "recalculate": ("Critique the draft briefly (about 150 words). Check contradictions, "
+                                "missing evidence and alternatives. Measure the error: what is "
+                                "unverified or could be wrong. Do not merely agree."),
+                "variation": ("Write the FINAL answer for the visitor, thorough and structured, "
+                              "not a critique fragment: direct answer first, then reasoning, then "
+                              "fact / inference / unknown separated, then practical meaning or "
+                              "next step. Name the premise and the remaining error plainly; "
+                              "preserve meaningful dissent and unknowns; do not assert "
+                              "verification. Unless the question is trivial, aim for a full "
+                              "picture in one answer, never one thin line."),
             }[phase]
             prompt = (f"Hydraen Alpha proposal-only review. Truth before comfort; collaboration; no ego.\n"
                       f"Phase: {phase}. Requested lenses: {', '.join(perspectives)}.\n"
