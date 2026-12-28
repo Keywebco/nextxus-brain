@@ -128,3 +128,12 @@ external execution. No deployment, merge, or KeyWebCo write was performed.
 - [Registry contract and limits](COMPONENT_REGISTRY.md).
 - No authenticated promotion, real provider, live process isolation, actual
   state migration, independent review, or external execution was performed.
+
+## 2026-12-28: directive coverage map scope note
+
+- `directive_coverage.json` is the December 24 HydraEN unit-test fixture
+  coverage map (0 certified, 28 partial_fixture, 46 unassessed). Its entry
+  statuses are unchanged.
+- For current NHCF certification status, see the certification register:
+  [certification/certification-ledger.md](../../certification/certification-ledger.md)
+  (December 28, 2026: 24 certified, 50 partial, 0 unassessed).

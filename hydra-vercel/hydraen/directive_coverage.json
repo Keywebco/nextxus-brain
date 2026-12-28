@@ -4,6 +4,9 @@
   "canon_commit": "fe89ad8da3fe297fb08600b967d86b5b08f277d1",
   "canon_path": "00-immutable/directives.json",
   "status": "draft_not_certification",
+  "as_of": "2026-12-24",
+  "scope_note": "HydraEN unit-test fixture coverage only; not the current NHCF certification register",
+  "superseded_for_certification_by": "../../certification/certification-ledger.md",
   "entries": [
     {
       "id": "DIR-000",
