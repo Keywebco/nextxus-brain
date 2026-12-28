@@ -510,8 +510,8 @@
 
   function initShards() {
     var req = mindBundle
-      ? fetch("/shards", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ mind_bundle: mindBundle }) })
-      : fetch("/shards");
+      ? fetch("/shards", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ mind_bundle: mindBundle, shared_memory: sharedMemoryAccess() }) })
+      : fetch("/shards", (smTokenEl.value || "").trim() ? { headers: { "Authorization": "Bearer " + smTokenEl.value.trim() } } : undefined);
     req.then(function (r) { return r.json(); })
       .then(function (d) {
         if (d && d.mind_bundle) {

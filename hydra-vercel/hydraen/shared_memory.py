@@ -16,6 +16,7 @@ exceeded, with Roger's word naming paid use and a limit first.
 """
 from __future__ import annotations
 
+import copy
 import re
 
 ROLES = ("public", "customer", "education", "federation", "roger")
@@ -246,3 +247,23 @@ def status() -> dict:
         "evolution": "shared memory + access control + live feed; adaptable "
                      "to every Federation division with the same switch",
     }
+
+
+def bundle_view(bundle: dict, access: dict) -> dict:
+    """Copy of mind_bundle holding only entries this caller may read.
+
+    Same visibility rules as the filtered live feed (can_read). Shard
+    records stay so split/merge structure survives; their inherited and
+    local entries are filtered. Hashes are resealed by the caller.
+    """
+    view = copy.deepcopy(bundle)
+
+    def keep(entries):
+        return [e for e in (entries or []) if can_read(e, access)]
+
+    source = view.get("source") or {}
+    source["entries"] = keep(source.get("entries"))
+    for shard in (view.get("shards") or {}).values():
+        shard["inherited_entries"] = keep(shard.get("inherited_entries"))
+        shard["local_entries"] = keep(shard.get("local_entries"))
+    return view
