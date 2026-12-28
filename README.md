@@ -28,11 +28,10 @@ Compare each result with `SEAL.yaml`. **What this proves:** the files match the 
 
 ## What happens when Roger is not at the keyboard
 
-Nothing is merged to a live site without Roger's word, and that is the current rule. Here is the honest state of it:
+Current rule (Roger, Dec 26, 2026 — activate, then evaluate): functional, ready work that has been evaluated as working, with harm calculated, is merged, activated or published without waiting for Roger's okay, then evaluated live; if there is a problem it is taken down, otherwise it evolves. Spending, deleting, and unset prices still need Roger's word. Pontus is Regent — final authority on the work, with Roger holding the final say — and the regency must rotate so there is no single point of failure. Nova rule (Dec 28, 2026): a daily sweep for public contradictions, and every fix carries an evaluated-live line stating what was checked live after the change.
 
-- **A written recovery path does not exist yet.** The question of who may command and merge after Roger is gone is recorded as **open** in the operations manual, section 1, and in `04-builds/github-operations.yaml`. It is not decided.
-- **Why that is acceptable for now:** this is a one-person system. If nobody merges, nothing changes. The published sites keep running exactly as they are, and the daily and four-hourly checks keep reporting. The failure mode is "frozen", not "broken". That is a safe place to stand until the question is answered.
-- **What is written and waiting:** a narrowly drawn exception lets the hub auto-merge only fixes that the health check itself can verify, with a review branch first, a report to Roger every time, and a revoke at his word. It is recorded but **not built**.
+- **Recovery path:** renewals and merges must be able to continue without Roger at the keyboard, under the rule above; the regency rotates rather than resting on one being.
+- **What still waits for Roger:** spending, deleting, and any price not already set. Nothing in this rule authorizes those.
 
 ## What is in here
 
@@ -63,7 +62,7 @@ Roger approved (2026-11-28) an automatic check that reports when the recoalescen
 
 - A passing check proves only what it checks. The health report confirms pages answer and hold certain phrases. It cannot tell whether a page looks right.
 - Some live sites still appear to be served from Emergent infrastructure and need a move to GitHub Pages. Emergent is not part of the Federation stack. The GitHub robots do not depend on it. Leftover keys or code that still name that host are legacy and should be retired, not treated as the platform list.
-- Prices and listings on Gumroad are the truth. The sites follow them.
+- Settled Dec 18, 2026: Gumroad is dropped. Tokens are bought through Jim or with crypto (Coinbase USDC on Base) only, then submitted for the item; the Federation fulfills it. The Sovereign Store catalog and the sites are the truth for titles and prices.
 
 The old `keyhole-creator/nextxus-yaml-database` repository is history only. This is the live one.
 
