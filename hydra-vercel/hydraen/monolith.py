@@ -101,6 +101,17 @@ def init_monolith(canon_sha256: str) -> dict:
     return bundle
 
 
+def reseal_bundle(bundle: dict) -> dict:
+    """Recompute source, shard, and bundle hashes after a visibility view
+    removed entries, so the returned mind_bundle still verifies."""
+    source = bundle["source"]
+    source["state_hash"] = _compute_source_hash(source)
+    for shard in bundle["shards"].values():
+        shard["state_hash"] = _compute_shard_hash(shard)
+    bundle["bundle_hash"] = _compute_bundle_hash(bundle)
+    return bundle
+
+
 def verify_bundle(bundle: dict, expected_canon_sha256: str | None = None) -> dict:
     """Strictly verify a mind_bundle's hashes and safety invariants.
 

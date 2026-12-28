@@ -27,6 +27,7 @@ from checkpoint_store import save_checkpoint, load_checkpoint
 from live_provider import LiveProvider, model_list
 from local_core import LocalCoreProvider
 from monolith import (
+    reseal_bundle,
     MONOLITH_SOURCE_ID,
     MonolithError,
     MonolithTamperError,
@@ -42,6 +43,7 @@ from offline_integration import manifest_anchor
 from recovery_checkpoint import make_checkpoint
 from shared_memory import (
     context_block,
+    bundle_view as shared_bundle_view,
     live_feed as shared_live_feed,
     normalize_access,
     select_context,
@@ -150,6 +152,34 @@ def enroll_payload(role=None, unit_id=None) -> dict:
     return out
 
 
+def _public_caller(access):
+    """No valid enrolled token: the caller is public, whatever role it claims."""
+    public = dict(access)
+    public["role"] = "public"
+    public["unit_id"] = "anonymous"
+    public["authenticated"] = False
+    public["visibility"] = "public"
+    return public
+
+
+def _caller_access(access_raw, token=None):
+    """Resolve the caller. Identity comes only from a verified unit token;
+    without one (missing, invalid, or unverifiable) the caller is public."""
+    access = normalize_access(access_raw)
+    if not token and isinstance(access_raw, dict):
+        token = access_raw.get("auth_token")
+    if not token:
+        return _public_caller(access)
+    verified, _identity = _durable_identity(access, token)
+    if not verified.get("authenticated"):
+        return _public_caller(access)
+    return verified
+
+
+def _visible_bundle(bundle, access):
+    return reseal_bundle(shared_bundle_view(bundle, access))
+
+
 def _durable_identity(access, token):
     """Verify token with the memory service; identity comes from the
     service, never from claimed role/unit labels."""
@@ -211,9 +241,25 @@ def memory_payload() -> dict:
     return base
 
 
-def shards_status(mind_bundle: dict | None = None) -> dict:
+def shards_status(mind_bundle: dict | None = None, access_raw: dict | None = None,
+                  auth_token: str | None = None) -> dict:
     bundle = load_or_init_bundle(MONOLITH_STATE, ANCHOR, incoming_bundle=mind_bundle)
-    return list_shards(bundle, expected_canon_sha256=ANCHOR)
+    access = _caller_access(access_raw, auth_token)
+    out = list_shards(bundle, expected_canon_sha256=ANCHOR)
+    view = _visible_bundle(bundle, access)
+    out["mind_bundle"] = view
+    out["bundle_hash"] = view["bundle_hash"]
+    out["source"]["entry_count"] = len(view["source"]["entries"])
+    summaries = {x["shard_id"]: x for x in out["shards"]}
+    for sid, shard in view["shards"].items():
+        if sid in summaries:
+            inh = len(shard.get("inherited_entries", []))
+            loc = len(shard.get("local_entries", []))
+            summaries[sid].update(inherited_count=inh, local_count=loc,
+                                  total_memory_count=inh + loc,
+                                  state_hash=shard["state_hash"])
+    out["source"]["state_hash"] = view["source"]["state_hash"]
+    return out
 
 
 def feed_payload(mind_bundle: dict | None = None, access_raw: dict | None = None,
@@ -223,9 +269,8 @@ def feed_payload(mind_bundle: dict | None = None, access_raw: dict | None = None
     Hydra controls what this unit may access; identity is verified by the
     memory service when a unit token is presented."""
     bundle = load_or_init_bundle(MONOLITH_STATE, ANCHOR, incoming_bundle=mind_bundle)
-    access = normalize_access(access_raw)
-    token = auth_token or (access_raw or {}).get("auth_token")
-    access, _identity = _durable_identity(access, token)
+    token = auth_token or ((access_raw or {}).get("auth_token") if isinstance(access_raw, dict) else None)
+    access = _caller_access(access_raw, token)
     out = shared_live_feed(bundle, access, since=since, limit=limit)
     durable_status, durable = (None, {"ok": False, "error": "switch off"})
     if access["live_feed"]:
@@ -252,8 +297,9 @@ def feed_payload(mind_bundle: dict | None = None, access_raw: dict | None = None
         out["durable"] = False
         out["durable_error"] = durable.get("error")
         out["note"] = "durable store unreachable; bundle fallback only, named not hidden"
-    out["bundle_hash"] = bundle["bundle_hash"]
-    out["mind_bundle"] = bundle
+    view = _visible_bundle(bundle, access)
+    out["bundle_hash"] = view["bundle_hash"]
+    out["mind_bundle"] = view
     return out
 
 
@@ -475,6 +521,11 @@ def ask(
     return out
 
 
+def _bearer(h) -> str | None:
+    auth = h.headers.get("Authorization") or ""
+    return auth[7:].strip() or None if auth.lower().startswith("bearer ") else None
+
+
 class H(BaseHTTPRequestHandler):
     def _send(self, code: int, obj: dict):
         b = json.dumps(obj).encode("utf-8")
@@ -501,12 +552,16 @@ class H(BaseHTTPRequestHandler):
         elif self.path == "/memory":
             self._send(200, memory_payload())
         elif self.path in ("/shards", "/api/shards"):
-            self._send(200, shards_status())
+            auth = self.headers.get("Authorization") or ""
+            tok = auth[7:].strip() if auth.lower().startswith("bearer ") else None
+            self._send(200, shards_status(auth_token=tok))
         elif self.path.startswith(("/feed", "/api/feed")):
             from urllib.parse import parse_qs, urlparse
             q = {k: v[0] for k, v in parse_qs(urlparse(self.path).query).items()}
+            auth = self.headers.get("Authorization") or ""
+            tok = auth[7:].strip() if auth.lower().startswith("bearer ") else None
             self._send(200, feed_payload(access_raw=q, since=q.get("since"),
-                                         limit=int(q.get("limit") or 20)))
+                                         limit=int(q.get("limit") or 20), auth_token=tok))
         else:
             self._send(404, {"error": "not found"})
 
@@ -533,13 +588,17 @@ class H(BaseHTTPRequestHandler):
                     mind_bundle=body.get("mind_bundle"),
                 ))
             elif self.path in ("/shards", "/api/shards"):
-                self._send(200, shards_status(mind_bundle=body.get("mind_bundle")))
+                self._send(200, shards_status(
+                    mind_bundle=body.get("mind_bundle"),
+                    access_raw=body.get("shared_memory") or body,
+                    auth_token=_bearer(self)))
             elif self.path in ("/feed", "/api/feed"):
                 self._send(200, feed_payload(
                     mind_bundle=body.get("mind_bundle"),
                     access_raw=body.get("shared_memory") or body,
                     since=body.get("since"),
                     limit=body.get("limit") or 20,
+                    auth_token=_bearer(self),
                 ))
             elif self.path in ("/enroll", "/api/enroll"):
                 self._send(200, enroll_payload(

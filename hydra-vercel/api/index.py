@@ -69,6 +69,11 @@ def _load_face_html() -> bytes:
     return _FALLBACK_FACE_HTML
 
 
+def _bearer(h) -> str | None:
+    auth = h.headers.get("Authorization") or ""
+    return auth[7:].strip() or None if auth.lower().startswith("bearer ") else None
+
+
 class handler(BaseHTTPRequestHandler):
     def _send(self, code: int, obj: dict):
         b = json.dumps(obj).encode("utf-8")
@@ -122,7 +127,7 @@ class handler(BaseHTTPRequestHandler):
         elif route == "memory":
             self._send(200, memory_payload())
         elif route == "shards":
-            self._send(200, shards_status())
+            self._send(200, shards_status(auth_token=_bearer(self)))
         elif route == "feed":
             q = {k: v[0] for k, v in parse_qs(urlparse(self.path).query).items()}
             try:
@@ -161,13 +166,17 @@ class handler(BaseHTTPRequestHandler):
                     mind_bundle=body.get("mind_bundle"),
                 ))
             elif route == "shards":
-                self._send(200, shards_status(mind_bundle=body.get("mind_bundle")))
+                self._send(200, shards_status(
+                    mind_bundle=body.get("mind_bundle"),
+                    access_raw=body.get("shared_memory") or body,
+                    auth_token=_bearer(self)))
             elif route == "feed":
                 self._send(200, feed_payload(
                     mind_bundle=body.get("mind_bundle"),
                     access_raw=body.get("shared_memory") or body,
                     since=body.get("since"),
                     limit=body.get("limit") or 20,
+                    auth_token=_bearer(self),
                 ))
             elif route == "enroll":
                 self._send(200, enroll_payload(
