@@ -51,3 +51,6 @@ Each item requires implementation, tests with recorded outcomes, documentation, 
 - [x] Immutable typed descriptors, versioned dependency validation, selection cost bound, isolation snapshot and compatible standby replacement descriptor; integrated into the executive.
 - [x] Operator-selected routine/temporal lens flags and capability holds before provider calls.
 - [ ] Full twelve-organ registry, verified code provenance, authenticated promotion/rollback, actual health/isolation, autonomous risk classification and measured Lens budgets remain pending ([registry contract](COMPONENT_REGISTRY.md)).
+
+## 2026-12-28 — certification register pointer
+- [x] Label [draft map](directive_coverage.json) as the December 24 unit-test fixture map only. Current certification counts are in [certification/certification-ledger.md](../../certification/certification-ledger.md) (24 certified, 50 partial, 0 unassessed).
