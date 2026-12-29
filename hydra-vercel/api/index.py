@@ -110,7 +110,7 @@ class handler(BaseHTTPRequestHandler):
         self.wfile.write(b)
 
     def do_OPTIONS(self):
-        """CORS preflight. Only CORS_ROUTES answer; other routes keep the default 501."""
+        """CORS preflight. Only CORS_ROUTES answer; other routes return 404."""
         if _route(self.path) not in CORS_ROUTES:
             return self._send(404, {"error": "not found"})
         self.send_response(204)
