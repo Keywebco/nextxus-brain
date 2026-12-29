@@ -1,6 +1,6 @@
 # Federation uptime, latest check
 
-Checked at 2:20 PM Central on Monday, December 28.
+Checked at 10:00 PM Central on Monday, December 28.
 
 All 9 Federation sites and servers answered.
 
