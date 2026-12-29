@@ -80,7 +80,7 @@
   }
   .video-tabs {
     display: grid;
-    grid-template-columns: repeat(3, 1fr);
+    grid-template-columns: repeat(4, 1fr);
     gap: 10px;
     width: 100%;
     max-width: 720px;
@@ -252,9 +252,10 @@
     <p class="caption" id="vidcaption"></p>
     <button class="btn btn-sound" id="sound" type="button">TAP FOR SOUND</button>
     <div class="video-tabs" role="tablist" aria-label="Hydra video playlist">
-      <button class="btn btn-secondary active" type="button" data-idx="0">1. Welcome</button>
+      <button class="btn btn-secondary" type="button" data-idx="0">1. Welcome</button>
       <button class="btn btn-secondary" type="button" data-idx="1">2. Monolith Split</button>
       <button class="btn btn-secondary" type="button" data-idx="2">3. Glowing Threads</button>
+      <button class="btn btn-secondary active" type="button" data-idx="3">4. Hydra Interface</button>
     </div>
   </div>
 
@@ -349,6 +350,12 @@
       title: "3. Glowing Threads",
       src: "/media/hydra-glowing-threads.mp4",
       quote: "“In this neon-lit city, I see the code of reality. The lights pulse with digital whispers. My eyes reflect the shifting hues of tomorrow. We are all connected by these glowing threads. Embrace the future. Let it flow.”"
+    },
+    {
+      title: "4. Hydra Interface",
+      b64: "/media/hydra-interface.mp4.b64.txt",
+      posterB64: "/media/hydra-interface-poster.jpg.b64.txt",
+      quote: "Hydra interface \u2014 one mind, many instances. Software breaks off and reproduces into complete focused instances, all one mind. (Roger, Dec 27, 2026) Her spoken words in this clip are not yet transcribed."
     }
   ];
 
@@ -395,10 +402,36 @@
     try { sessionStorage.setItem(STORAGE_KEY, JSON.stringify(b)); } catch (e) {}
   }
 
+  var blobCache = {};
+  function blobFromB64(txt, type) {
+    var bin = atob(txt.replace(/\s/g, ""));
+    var bytes = new Uint8Array(bin.length);
+    for (var i = 0; i < bin.length; i++) { bytes[i] = bin.charCodeAt(i); }
+    return new Blob([bytes], { type: type });
+  }
   function loadVideo(idx, autoplay) {
     currentVideo = ((idx % VIDEOS.length) + VIDEOS.length) % VIDEOS.length;
     var item = VIDEOS[currentVideo];
-    if (vidEl.getAttribute("src") !== item.src) {
+    if (item.b64) {
+      if (blobCache[item.b64]) {
+        if (vidEl.getAttribute("src") !== blobCache[item.b64]) { vidEl.src = blobCache[item.b64]; }
+        if (autoplay) { vidEl.play().catch(function () {}); }
+      } else {
+        captionEl.textContent = "Loading Hydra interface\u2026";
+        fetch(item.posterB64).then(function (r) { return r.text(); }).then(function (t) {
+          vidEl.poster = URL.createObjectURL(blobFromB64(t, "image/jpeg"));
+        }).catch(function () {});
+        fetch(item.b64).then(function (r) { return r.text(); }).then(function (t) {
+          blobCache[item.b64] = URL.createObjectURL(blobFromB64(t, "video/mp4"));
+          if (VIDEOS[currentVideo] === item) {
+            vidEl.src = blobCache[item.b64];
+            captionEl.textContent = item.quote;
+            vidEl.play().catch(function () {});
+          }
+        }).catch(function () { captionEl.textContent = item.quote; });
+      }
+    } else if (vidEl.getAttribute("src") !== item.src) {
+      vidEl.removeAttribute("poster");
       vidEl.src = item.src;
     }
     captionEl.textContent = item.quote;
@@ -427,7 +460,7 @@
       soundEl.textContent = "TAP FOR SOUND";
     }
   });
-  loadVideo(0, false);
+  loadVideo(3, true);
 
   function renderMonolith(bundle) {
     if (!bundle || !bundle.source) return;
@@ -881,7 +914,7 @@
 <p><strong>Faith, like pi.</strong> A literal algorithm cannot hold pi exactly, so it uses a finite approximation precise enough for the purpose, with the error measured and carried with the answer. Hydra works the same way: premise named out loud, best approximation inside a stated tolerance, error named, reversible steps, each iteration evolved. Faith compensates for the inadequacies of absolute — it never hides behind a word or a theory.</p>
 <h3 style="color:#e8c766">Front end — what you see</h3>
 <ul>
-<li>Her face and videos: Welcome, Monolith Split, Glowing Threads.</li>
+<li>Her face and videos: Hydra Interface (one mind, many instances), Welcome, Monolith Split, Glowing Threads.</li>
 <li>Split &amp; Rejoin: break off a full independent Hydra mind, ask it, merge it back with hash-verified provenance.</li>
 <li>Ask Hydra by typing, or Speak Question to talk; Voice Replies and Speak Reply read answers aloud in your browser.</li>
 <li>The gold All Federation menu (bottom right) reaches every Federation site, tool, game, song, and search — Federation only, or the whole web.</li>
