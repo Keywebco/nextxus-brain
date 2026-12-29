@@ -13,7 +13,12 @@ def fetch(url, timeout):
     t = time.time()
     try:
         with urllib.request.urlopen(req, timeout=timeout) as r:
-            return r.status, r.read(400000).decode("utf-8", "replace"), round(time.time() - t, 1)
+            # Larger pages must be read completely; never report a partial page as healthy.
+            limit = 5000000
+            data = r.read(limit + 1)
+            if len(data) > limit:
+                return "too large", "", round(time.time() - t, 1)
+            return r.status, data.decode("utf-8", "replace"), round(time.time() - t, 1)
     except urllib.error.HTTPError as e:
         return e.code, "", round(time.time() - t, 1)
     except Exception as e:
@@ -26,7 +31,9 @@ def check(item):
     for i in range(tries):
         code, body, secs = fetch(url, timeout)
         problems = []
-        if code != expect: problems.append("HTTP %s (expected %s)" % (code or "no answer", expect))
+        if code == "too large":
+            problems.append("Response exceeds the health check size limit of 5000000 bytes")
+        elif code != expect: problems.append("HTTP %s (expected %s)" % (code or "no answer", expect))
         for m in must:
             if code == expect and m not in body: problems.append("missing: " + m)
         for f in forbid:
