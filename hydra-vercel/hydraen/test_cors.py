@@ -28,7 +28,7 @@ DENIED = [
     "http://next-xus.net",
     "https://next-xus.net.evil.example",
     "https://evil.next-xus.net",
-    "https://next-xus.com",
+    "https://next-xus.com",  # legacy-ok: denied-origin test case
     "null",
 ]
 
