@@ -43,6 +43,22 @@ except Exception:
 
 VALID_ROUTES = ("health", "memory", "ask", "face", "split", "shards", "merge", "feed", "enroll")
 
+# Cross-origin access for public Federation pages (Story Engine Blueprint posts to /ask).
+# Exact origins only; never "*". The www variants resolve to the same four sites.
+CORS_ROUTES = ("ask",)
+CORS_ALLOWED_ORIGINS = frozenset({
+    "https://next-xus.net",
+    "https://next-xus.org",
+    "https://next-xus.info",
+    "https://next-xus.biz",
+    "https://www.next-xus.net",
+    "https://www.next-xus.org",
+    "https://www.next-xus.info",
+    "https://www.next-xus.biz",
+})
+CORS_ALLOW_METHODS = "POST, OPTIONS"
+CORS_ALLOW_HEADERS = "Content-Type, Authorization"
+
 
 def _route(raw_path: str):
     """Resolve the intended route from a rewritten or direct request path."""
@@ -75,13 +91,37 @@ def _bearer(h) -> str | None:
 
 
 class handler(BaseHTTPRequestHandler):
+    def _cors_headers(self):
+        """Add CORS headers for CORS_ROUTES. Allow-Origin only for exact allowed origins."""
+        if _route(self.path) not in CORS_ROUTES:
+            return
+        self.send_header("Vary", "Origin")
+        origin = (self.headers.get("Origin") or "").strip()
+        if origin in CORS_ALLOWED_ORIGINS:
+            self.send_header("Access-Control-Allow-Origin", origin)
+
     def _send(self, code: int, obj: dict):
         b = json.dumps(obj).encode("utf-8")
         self.send_response(code)
         self.send_header("Content-Type", "application/json")
         self.send_header("Content-Length", str(len(b)))
+        self._cors_headers()
         self.end_headers()
         self.wfile.write(b)
+
+    def do_OPTIONS(self):
+        """CORS preflight. Only CORS_ROUTES answer; other routes keep the default 501."""
+        if _route(self.path) not in CORS_ROUTES:
+            return self._send(404, {"error": "not found"})
+        self.send_response(204)
+        self._cors_headers()
+        origin = (self.headers.get("Origin") or "").strip()
+        if origin in CORS_ALLOWED_ORIGINS:
+            self.send_header("Access-Control-Allow-Methods", CORS_ALLOW_METHODS)
+            self.send_header("Access-Control-Allow-Headers", CORS_ALLOW_HEADERS)
+            self.send_header("Access-Control-Max-Age", "600")
+        self.send_header("Content-Length", "0")
+        self.end_headers()
 
     def _read_json(self) -> dict:
         n = int(self.headers.get("Content-Length", 0))
