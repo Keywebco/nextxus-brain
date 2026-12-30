@@ -269,6 +269,33 @@ class HydraApiHttpTests(unittest.TestCase):
         bad_code, _, _ = self._req("GET", "/media/../vercel.json")
         self.assertEqual(bad_code, 404)
 
+    def test_interface_video_and_poster_are_real_files(self):
+        # Regression for PR #74: base64 .txt assets were refused by the media
+        # route (only .mp4 was served), so the default face fell back to Welcome.
+        code, ct, body = self._req("GET", "/")
+        self.assertEqual(code, 200)
+        html = body.decode("utf-8")
+        self.assertNotIn(".b64.txt", html)
+        self.assertIn('src: "/media/hydra-interface.mp4"', html)
+        self.assertIn('poster: "/media/hydra-interface-poster.jpg"', html)
+        self.assertIn("loadVideo(3, true)", html)
+        for vid in (
+            "/media/hydra-welcome.mp4",
+            "/media/hydra-monolith-split.mp4",
+            "/media/hydra-glowing-threads.mp4",
+        ):
+            self.assertIn(vid, html)
+        m_code, m_ct, m_body = self._req("GET", "/media/hydra-interface.mp4")
+        self.assertEqual(m_code, 200)
+        self.assertEqual(m_ct, "video/mp4")
+        self.assertEqual(m_body[4:8], b"ftyp")
+        p_code, p_ct, p_body = self._req("GET", "/media/hydra-interface-poster.jpg")
+        self.assertEqual(p_code, 200)
+        self.assertEqual(p_ct, "image/jpeg")
+        self.assertEqual(p_body[:3], b"\xff\xd8\xff")
+        for bad in ("/media/hydra-interface.mp4.b64.txt", "/media/../vercel.json", "/media/SOURCE_MANIFEST.json"):
+            self.assertEqual(self._req("GET", bad)[0], 404, bad)
+
     def test_voice_interface_controls(self):
         code, ct, body = self._req("GET", "/")
         self.assertEqual(code, 200)

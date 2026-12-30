@@ -137,14 +137,16 @@ class handler(BaseHTTPRequestHandler):
     def _serve_media(self):
         parsed = urlparse(self.path)
         name = Path(parsed.path).name
-        if not name.endswith(".mp4") or "/" in name or "\\" in name or ".." in name:
+        media_types = {".mp4": "video/mp4", ".jpg": "image/jpeg"}
+        suffix = Path(name).suffix.lower()
+        if suffix not in media_types or "/" in name or "\\" in name or ".." in name:
             return self._send(404, {"error": "not found"})
         target = (MEDIA_DIR / name).resolve()
         if not target.exists() or target.parent != MEDIA_DIR.resolve():
             return self._send(404, {"error": "media not found"})
         data = target.read_bytes()
         self.send_response(200)
-        self.send_header("Content-Type", "video/mp4")
+        self.send_header("Content-Type", media_types[suffix])
         self.send_header("Accept-Ranges", "bytes")
         self.send_header("Cache-Control", "public, max-age=86400")
         self.send_header("Content-Length", str(len(data)))

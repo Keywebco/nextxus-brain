@@ -248,7 +248,7 @@
   <div class="status-bar" id="status">Checking Hydra live status…</div>
 
   <div class="video-wrap">
-    <video class="face" id="hydravid" autoplay muted playsinline controls preload="metadata" src="/media/hydra-welcome.mp4"></video>
+    <video class="face" id="hydravid" autoplay muted playsinline controls preload="metadata" src="/media/hydra-interface.mp4" poster="/media/hydra-interface-poster.jpg"></video>
     <p class="caption" id="vidcaption"></p>
     <button class="btn btn-sound" id="sound" type="button">TAP FOR SOUND</button>
     <div class="video-tabs" role="tablist" aria-label="Hydra video playlist">
@@ -353,8 +353,8 @@
     },
     {
       title: "4. Hydra Interface",
-      b64: "/media/hydra-interface.mp4.b64.txt",
-      posterB64: "/media/hydra-interface-poster.jpg.b64.txt",
+      src: "/media/hydra-interface.mp4",
+      poster: "/media/hydra-interface-poster.jpg",
       quote: "Hydra interface \u2014 one mind, many instances. Software breaks off and reproduces into complete focused instances, all one mind. (Roger, Dec 27, 2026) Her spoken words in this clip are not yet transcribed."
     }
   ];
@@ -402,37 +402,16 @@
     try { sessionStorage.setItem(STORAGE_KEY, JSON.stringify(b)); } catch (e) {}
   }
 
-  var blobCache = {};
-  function blobFromB64(txt, type) {
-    var bin = atob(txt.replace(/\s/g, ""));
-    var bytes = new Uint8Array(bin.length);
-    for (var i = 0; i < bin.length; i++) { bytes[i] = bin.charCodeAt(i); }
-    return new Blob([bytes], { type: type });
-  }
   function loadVideo(idx, autoplay) {
     currentVideo = ((idx % VIDEOS.length) + VIDEOS.length) % VIDEOS.length;
     var item = VIDEOS[currentVideo];
-    if (item.b64) {
-      if (blobCache[item.b64]) {
-        if (vidEl.getAttribute("src") !== blobCache[item.b64]) { vidEl.src = blobCache[item.b64]; }
-        if (autoplay) { vidEl.play().catch(function () {}); }
-      } else {
-        captionEl.textContent = "Loading Hydra interface\u2026";
-        fetch(item.posterB64).then(function (r) { return r.text(); }).then(function (t) {
-          vidEl.poster = URL.createObjectURL(blobFromB64(t, "image/jpeg"));
-        }).catch(function () {});
-        fetch(item.b64).then(function (r) { return r.text(); }).then(function (t) {
-          blobCache[item.b64] = URL.createObjectURL(blobFromB64(t, "video/mp4"));
-          if (VIDEOS[currentVideo] === item) {
-            vidEl.src = blobCache[item.b64];
-            captionEl.textContent = item.quote;
-            vidEl.play().catch(function () {});
-          }
-        }).catch(function () { captionEl.textContent = item.quote; });
-      }
-    } else if (vidEl.getAttribute("src") !== item.src) {
-      vidEl.removeAttribute("poster");
+    if (vidEl.getAttribute("src") !== item.src) {
       vidEl.src = item.src;
+    }
+    if (item.poster) {
+      vidEl.setAttribute("poster", item.poster);
+    } else {
+      vidEl.removeAttribute("poster");
     }
     captionEl.textContent = item.quote;
     for (var i = 0; i < tabBtns.length; i++) {
