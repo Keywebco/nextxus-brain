@@ -309,7 +309,12 @@ def split(
     parent_id: str | None = None,
     purpose: str | None = None,
     mind_bundle: dict | None = None,
+    access_raw: dict | None = None,
+    auth_token: str | None = None,
 ) -> dict:
+    # AXIOM gate Dec 31 2026: identity only from verified token; the
+    # returned bundle is the caller's visibility view, never the raw bundle.
+    access = _caller_access(access_raw, auth_token)
     bundle = load_or_init_bundle(MONOLITH_STATE, ANCHOR, incoming_bundle=mind_bundle)
     new_bundle, shard_summary, split_receipt = split_mind(
         bundle,
@@ -319,14 +324,15 @@ def split(
         expected_canon_sha256=ANCHOR,
     )
     save_bundle(MONOLITH_STATE, new_bundle)
+    view = _visible_bundle(new_bundle, access)
     return {
         "ok": True,
         "execution_allowed": False,
         "shard": shard_summary,
         "split_receipt": split_receipt,
         "active_shards": sum(1 for s in new_bundle["shards"].values() if s["status"] == "active"),
-        "bundle_hash": new_bundle["bundle_hash"],
-        "mind_bundle": new_bundle,
+        "bundle_hash": view["bundle_hash"],
+        "mind_bundle": view,
     }
 
 
@@ -334,7 +340,10 @@ def merge(
     *,
     shard_id: str | None = None,
     mind_bundle: dict | None = None,
+    access_raw: dict | None = None,
+    auth_token: str | None = None,
 ) -> dict:
+    access = _caller_access(access_raw, auth_token)
     bundle = load_or_init_bundle(MONOLITH_STATE, ANCHOR, incoming_bundle=mind_bundle)
     new_bundle, merge_receipt = merge_shards(
         bundle,
@@ -342,14 +351,15 @@ def merge(
         expected_canon_sha256=ANCHOR,
     )
     save_bundle(MONOLITH_STATE, new_bundle)
+    view = _visible_bundle(new_bundle, access)
     return {
         "ok": True,
         "execution_allowed": False,
         "merge_receipt": merge_receipt,
-        "source_entries": len(new_bundle["source"]["entries"]),
+        "source_entries": len(view["source"]["entries"]),
         "active_shards": sum(1 for s in new_bundle["shards"].values() if s["status"] == "active"),
-        "bundle_hash": new_bundle["bundle_hash"],
-        "mind_bundle": new_bundle,
+        "bundle_hash": view["bundle_hash"],
+        "mind_bundle": view,
     }
 
 
@@ -512,11 +522,12 @@ def ask(
             "for durable authenticated memory.")
     if durable_error:
         out["shared_memory"]["durable_error"] = durable_error
+    view = _visible_bundle(new_bundle, access)
     out.update({
         "entry_id": entry["entry_id"],
         "active_shards": sum(1 for s in new_bundle["shards"].values() if s["status"] == "active"),
-        "bundle_hash": new_bundle["bundle_hash"],
-        "mind_bundle": new_bundle,
+        "bundle_hash": view["bundle_hash"],
+        "mind_bundle": view,
     })
     return out
 
@@ -569,11 +580,14 @@ class H(BaseHTTPRequestHandler):
         try:
             body = self._read_json()
             if self.path in ("/ask", "/api/ask"):
+                _sm = dict(body.get("shared_memory") or {})
+                if _bearer(self) and not _sm.get("token"):
+                    _sm["token"] = _bearer(self)
                 self._send(200, ask(
                     body["question"],
                     shard_id=body.get("shard_id"),
                     mind_bundle=body.get("mind_bundle"),
-                    shared_memory=body.get("shared_memory"),
+                    shared_memory=_sm,
                 ))
             elif self.path in ("/split", "/api/split"):
                 self._send(200, split(
@@ -581,11 +595,15 @@ class H(BaseHTTPRequestHandler):
                     parent_id=body.get("parent_id"),
                     purpose=body.get("purpose"),
                     mind_bundle=body.get("mind_bundle"),
+                    access_raw=body.get("shared_memory") or body,
+                    auth_token=_bearer(self),
                 ))
             elif self.path in ("/merge", "/api/merge"):
                 self._send(200, merge(
                     shard_id=body.get("shard_id"),
                     mind_bundle=body.get("mind_bundle"),
+                    access_raw=body.get("shared_memory") or body,
+                    auth_token=_bearer(self),
                 ))
             elif self.path in ("/shards", "/api/shards"):
                 self._send(200, shards_status(
