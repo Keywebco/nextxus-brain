@@ -7,7 +7,7 @@
 - {<<: *b, id: book-ysbzfe, title: AI + The New Human Frontier, url: 'https://keywebster.gumroad.com/l/ysbzfe', topic: federation}
 - {<<: *b, id: book-nadrc, title: DeepSeek Architecture & Deployment, url: 'https://keywebster.gumroad.com/l/nadrc', topic: science}
 - {<<: *b, id: book-ovbmcs, title: Master Generative AI & Deep Learning, url: 'https://keywebster.gumroad.com/l/ovbmcs', topic: science}
-- {<<: *b, id: book-qrjhdm, title: 112 Sacred Directives, url: 'https://keywebster.gumroad.com/l/qrjhdm', topic: library}
+- {<<: *b, id: book-qrjhdm, title: The Directives — The 95% Truth Gate + the 73, url: 'https://keywebster.gumroad.com/l/qrjhdm', topic: library}
 - {<<: *b, id: book-djgvjx, title: The AI Practical Guide, url: 'https://keywebster.gumroad.com/l/djgvjx', topic: library}
 - {<<: *b, id: book-veyzvd, title: Science and the Scientific Method – The Codex Edition, url: 'https://keywebster.gumroad.com/l/veyzvd', topic: science, source_of_truth: keywebco.github.io/store.html}
 - {<<: *b, id: book-oihjh, title: NexTxuS Federated Middleware, url: 'https://keywebster.gumroad.com/l/oihjh', topic: federation, source_of_truth: keywebco.github.io/store.html}
