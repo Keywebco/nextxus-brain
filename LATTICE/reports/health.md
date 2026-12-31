@@ -1,6 +1,6 @@
 # Federation health report
 
-Checked: 2026-12-30 22:15 UTC
+Checked: 2026-12-31 06:54 UTC
 
 36 of 36 checks passed.
 
@@ -10,37 +10,37 @@ Checked: 2026-12-30 22:15 UTC
 |---|---|---|---|
 | Commons front door | site | OK | 0.2 |
 | The Galactic Library | site | OK | 0.2 |
-| Library data (volume 1) | site | OK | 0.4 |
+| Library data (volume 1) | site | OK | 0.3 |
 | Core page | site | OK | 0.2 |
 | Command page | site | OK | 0.1 |
-| Portal | site | OK | 0.4 |
+| Portal | site | OK | 0.3 |
 | Agent Zero | site | OK | 0.2 |
 | Research hub | site | OK | 0.2 |
 | Recycler | site | OK | 0.1 |
-| Archives | site | OK | 0.2 |
-| Senate | site | OK | 0.2 |
+| Archives | site | OK | 0.1 |
+| Senate | site | OK | 0.1 |
 | Chat | site | OK | 0.1 |
 | Tools | site | OK | 0.1 |
-| Blog | site | OK | 0.2 |
-| Process | site | OK | 0.2 |
-| YAML | site | OK | 0.2 |
-| Music | site | OK | 0.2 |
+| Blog | site | OK | 0.1 |
+| Process | site | OK | 0.1 |
+| YAML | site | OK | 0.1 |
+| Music | site | OK | 0.1 |
 | Build website | site | OK | 0.2 |
-| Build Sim | site | OK | 0.1 |
-| Build Nova | site | OK | 0.2 |
+| Build Sim | site | OK | 0.2 |
+| Build Nova | site | OK | 0.1 |
 | Course hub | site | OK | 0.1 |
-| Roger Keyserling | site | OK | 0.1 |
+| Roger Keyserling | site | OK | 0.2 |
 | Sovereign tools | site | OK | 0.1 |
-| God's Eye | site | OK | 0.3 |
+| God's Eye | site | OK | 0.1 |
 | Shared Mind (Sim) | site | OK | 0.2 |
-| Ask and council server | server | OK | 0.6 |
-| Command page server (the lock must answer 401 with no key) | server | OK | 0.2 |
-| Sim server | server | OK | 32.2 |
-| Roger Sim server | server | OK | 0.3 |
+| Ask and council server | server | OK | 0.2 |
+| Command page server (the lock must answer 401 with no key) | server | OK | 0.1 |
+| Sim server | server | OK | 29.3 |
+| Roger Sim server | server | OK | 0.2 |
 | Relay server | server | OK | 0.2 |
 | Gatekeeper | server | OK | 0.2 |
-| Support the Galactic Library | money | OK | 0.5 |
-| Gumroad: Scholar's Ledger | money | OK | 0.4 |
+| Support the Galactic Library | money | OK | 0.2 |
+| Gumroad: Scholar's Ledger | money | OK | 0.2 |
 | Gumroad: Ascendence | money | OK | 0.1 |
 | Gumroad: Gravity of Us | money | OK | 0.1 |
 | Gumroad: Sovereign Token | money | OK | 0.2 |
