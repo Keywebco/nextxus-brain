@@ -284,6 +284,7 @@
       <button class="btn btn-secondary" id="restoreBackupBtn" type="button">Restore previous memory</button>
       <button class="btn btn-secondary" id="downloadBackupBtn" type="button">Download memory backup</button>
     </div>
+    <p class="small" id="memorySaveWarning" role="alert" style="display:none;color:#ffb4b4;font-weight:bold"></p>
 
     <div class="shard-list" id="shardList"></div>
     <div class="answer-box" id="monolithLog">Monolith ready: One Mind Source active (0 separated shards).</div>
@@ -408,10 +409,47 @@
   // the bundle is resealed with the same canonical SHA-256 rules as monolith.py.
   var BACKUP_KEY = "hydra_monolith_bundle_backup_v1";
   var memoryBackups = [];
+  var MAX_MEMORY_BACKUPS = 5;
   try {
     var savedBackups = JSON.parse(sessionStorage.getItem(BACKUP_KEY) || "[]");
-    if (Array.isArray(savedBackups)) memoryBackups = savedBackups;
+    if (Array.isArray(savedBackups)) {
+      memoryBackups = savedBackups;
+      if (memoryBackups.length > MAX_MEMORY_BACKUPS) persistBackups();
+    }
   } catch (e) {}
+
+  function showSaveWarning(msg) {
+    var w = document.getElementById("memorySaveWarning");
+    if (w) { w.textContent = msg || ""; w.style.display = msg ? "block" : "none"; }
+  }
+
+  // Store the backup list, dropping the oldest backups first if storage is full.
+  function persistBackups() {
+    if (memoryBackups.length > MAX_MEMORY_BACKUPS) memoryBackups = memoryBackups.slice(-MAX_MEMORY_BACKUPS);
+    for (;;) {
+      try { sessionStorage.setItem(BACKUP_KEY, JSON.stringify(memoryBackups)); return true; }
+      catch (e) {
+        if (!memoryBackups.length) { try { sessionStorage.removeItem(BACKUP_KEY); } catch (e2) {} return false; }
+        memoryBackups.shift();
+      }
+    }
+  }
+
+  // Store the main saved bundle. If storage is full, free space by removing
+  // old backups first; the main bundle is never dropped to keep a backup.
+  function persistMainBundle(bundle) {
+    var text = JSON.stringify(bundle);
+    try { sessionStorage.setItem(STORAGE_KEY, text); showSaveWarning(""); return true; } catch (e) {}
+    while (memoryBackups.length) {
+      memoryBackups.shift();
+      persistBackups();
+      try { sessionStorage.setItem(STORAGE_KEY, text); showSaveWarning(""); updateBackupNote(); return true; } catch (e) {}
+    }
+    try { sessionStorage.removeItem(BACKUP_KEY); } catch (e) {}
+    try { sessionStorage.setItem(STORAGE_KEY, text); showSaveWarning(""); return true; } catch (e) {}
+    showSaveWarning("Warning: this browser could not save Hydra memory in this tab, so the latest memory may be lost if the page reloads. Use \u201cDownload memory backup\u201d to keep a copy now.");
+    return false;
+  }
 
   function cloneJson(o) { return JSON.parse(JSON.stringify(o)); }
 
@@ -561,7 +599,7 @@
     var last = memoryBackups[memoryBackups.length - 1];
     if (last && last.bundle && last.bundle.bundle_hash === previous.bundle_hash) return true;
     memoryBackups.push({ saved_at: new Date().toISOString(), bundle: cloneJson(previous) });
-    try { sessionStorage.setItem(BACKUP_KEY, JSON.stringify(memoryBackups)); } catch (e) {}
+    persistBackups();
     updateBackupNote();
     return true;
   }
@@ -592,7 +630,7 @@
       backupPreviousBundle(previous);
     }
     mindBundle = next;
-    try { sessionStorage.setItem(STORAGE_KEY, JSON.stringify(next)); } catch (e) {}
+    persistMainBundle(next);
   }
 
   function restorePreviousMemory() {
@@ -603,7 +641,7 @@
     var copy = memoryBackups[memoryBackups.length - 1];
     if (mindBundle && mindBundle.source) backupPreviousBundle(mindBundle);
     mindBundle = cloneJson(copy.bundle);
-    try { sessionStorage.setItem(STORAGE_KEY, JSON.stringify(mindBundle)); } catch (e) {}
+    persistMainBundle(mindBundle);
     renderMonolith(mindBundle);
     monolithLogEl.textContent = "Previous memory restored from the backup saved at " + copy.saved_at + ".";
   }

@@ -371,9 +371,10 @@ def ask(
     shared_memory: dict | None = None,
 ) -> dict:
     bundle = load_or_init_bundle(MONOLITH_STATE, ANCHOR, incoming_bundle=mind_bundle)
-    access = normalize_access(shared_memory)
-    token = (shared_memory or {}).get("auth_token")
-    access, _identity = _durable_identity(access, token)
+    # Jan 1 2027 fix forward: identity only from a verified unit token, as on
+    # every other route. A token-less caller is public, whatever role it claims.
+    token = (shared_memory or {}).get("auth_token") if isinstance(shared_memory, dict) else None
+    access = _caller_access(shared_memory, token)
     recalled = select_context(bundle, access, question)
     durable_recalled = []
     durable_error = None
