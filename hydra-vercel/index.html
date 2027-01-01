@@ -279,6 +279,12 @@
       <button class="btn btn-secondary" id="mergeBtn" type="button">MERGE BACK TO SOURCE</button>
     </div>
 
+    <p class="small" id="memoryBackupNote">Before split or merge changes your saved memory, the previous memory is backed up in this browser tab. To restore it, press “Restore previous memory”, or use “Download memory backup” to keep a file.</p>
+    <div class="row">
+      <button class="btn btn-secondary" id="restoreBackupBtn" type="button">Restore previous memory</button>
+      <button class="btn btn-secondary" id="downloadBackupBtn" type="button">Download memory backup</button>
+    </div>
+
     <div class="shard-list" id="shardList"></div>
     <div class="answer-box" id="monolithLog">Monolith ready: One Mind Source active (0 separated shards).</div>
   </section>
@@ -396,10 +402,226 @@
   var sendEl = document.getElementById("send");
   var answerEl = document.getElementById("answer");
 
+  // Split/merge memory preservation (Jan 1, 2027). The server returns only the
+  // caller's visibility view of the bundle. The page keeps the owner's locally
+  // saved bundle whole: entries the returned view omits are merged back in and
+  // the bundle is resealed with the same canonical SHA-256 rules as monolith.py.
+  var BACKUP_KEY = "hydra_monolith_bundle_backup_v1";
+  var memoryBackups = [];
+  try {
+    var savedBackups = JSON.parse(sessionStorage.getItem(BACKUP_KEY) || "[]");
+    if (Array.isArray(savedBackups)) memoryBackups = savedBackups;
+  } catch (e) {}
+
+  function cloneJson(o) { return JSON.parse(JSON.stringify(o)); }
+
+  function pyCanonical(v) {
+    if (v === null || typeof v !== "object") {
+      var s = JSON.stringify(v);
+      if (typeof v === "number" && !isFinite(v)) throw new Error("non-finite number");
+      return s.replace(/[\u007f-\uffff]/g, function (c) {
+        return "\\u" + ("0000" + c.charCodeAt(0).toString(16)).slice(-4);
+      });
+    }
+    if (Array.isArray(v)) return "[" + v.map(pyCanonical).join(",") + "]";
+    var keys = Object.keys(v).filter(function (k) { return v[k] !== undefined; }).sort();
+    return "{" + keys.map(function (k) { return pyCanonical(k) + ":" + pyCanonical(v[k]); }).join(",") + "}";
+  }
+
+  var SHA_K = [
+    0x428a2f98,0x71374491,0xb5c0fbcf,0xe9b5dba5,0x3956c25b,0x59f111f1,0x923f82a4,0xab1c5ed5,
+    0xd807aa98,0x12835b01,0x243185be,0x550c7dc3,0x72be5d74,0x80deb1fe,0x9bdc06a7,0xc19bf174,
+    0xe49b69c1,0xefbe4786,0x0fc19dc6,0x240ca1cc,0x2de92c6f,0x4a7484aa,0x5cb0a9dc,0x76f988da,
+    0x983e5152,0xa831c66d,0xb00327c8,0xbf597fc7,0xc6e00bf3,0xd5a79147,0x06ca6351,0x14292967,
+    0x27b70a85,0x2e1b2138,0x4d2c6dfc,0x53380d13,0x650a7354,0x766a0abb,0x81c2c92e,0x92722c85,
+    0xa2bfe8a1,0xa81a664b,0xc24b8b70,0xc76c51a3,0xd192e819,0xd6990624,0xf40e3585,0x106aa070,
+    0x19a4c116,0x1e376c08,0x2748774c,0x34b0bcb5,0x391c0cb3,0x4ed8aa4a,0x5b9cca4f,0x682e6ff3,
+    0x748f82ee,0x78a5636f,0x84c87814,0x8cc70208,0x90befffa,0xa4506ceb,0xbef9a3f7,0xc67178f2];
+  function sha256Hex(str) {
+    var bytes = new TextEncoder().encode(str);
+    var len = bytes.length;
+    var bitLen = len * 8;
+    var padded = new Uint8Array(((len + 9 + 63) >> 6) << 6);
+    padded.set(bytes);
+    padded[len] = 0x80;
+    var dv = new DataView(padded.buffer);
+    dv.setUint32(padded.length - 4, bitLen >>> 0, false);
+    dv.setUint32(padded.length - 8, Math.floor(bitLen / 0x100000000), false);
+    var H = [0x6a09e667,0xbb67ae85,0x3c6ef372,0xa54ff53a,0x510e527f,0x9b05688c,0x1f83d9ab,0x5be0cd19];
+    var w = new Uint32Array(64);
+    for (var off = 0; off < padded.length; off += 64) {
+      for (var i = 0; i < 16; i++) w[i] = dv.getUint32(off + i * 4, false);
+      for (i = 16; i < 64; i++) {
+        var s0 = ((w[i-15] >>> 7) | (w[i-15] << 25)) ^ ((w[i-15] >>> 18) | (w[i-15] << 14)) ^ (w[i-15] >>> 3);
+        var s1 = ((w[i-2] >>> 17) | (w[i-2] << 15)) ^ ((w[i-2] >>> 19) | (w[i-2] << 13)) ^ (w[i-2] >>> 10);
+        w[i] = (w[i-16] + s0 + w[i-7] + s1) >>> 0;
+      }
+      var a = H[0], b = H[1], c = H[2], d = H[3], e = H[4], f = H[5], g = H[6], h = H[7];
+      for (i = 0; i < 64; i++) {
+        var S1 = ((e >>> 6) | (e << 26)) ^ ((e >>> 11) | (e << 21)) ^ ((e >>> 25) | (e << 7));
+        var ch = (e & f) ^ (~e & g);
+        var t1 = (h + S1 + ch + SHA_K[i] + w[i]) >>> 0;
+        var S0 = ((a >>> 2) | (a << 30)) ^ ((a >>> 13) | (a << 19)) ^ ((a >>> 22) | (a << 10));
+        var mj = (a & b) ^ (a & c) ^ (b & c);
+        var t2 = (S0 + mj) >>> 0;
+        h = g; g = f; f = e; e = (d + t1) >>> 0; d = c; c = b; b = a; a = (t1 + t2) >>> 0;
+      }
+      H[0] = (H[0] + a) >>> 0; H[1] = (H[1] + b) >>> 0; H[2] = (H[2] + c) >>> 0; H[3] = (H[3] + d) >>> 0;
+      H[4] = (H[4] + e) >>> 0; H[5] = (H[5] + f) >>> 0; H[6] = (H[6] + g) >>> 0; H[7] = (H[7] + h) >>> 0;
+    }
+    return H.map(function (x) { return ("00000000" + x.toString(16)).slice(-8); }).join("");
+  }
+  function hashWithout(obj, field) {
+    var payload = {};
+    Object.keys(obj).forEach(function (k) { if (k !== field) payload[k] = obj[k]; });
+    return sha256Hex(pyCanonical(payload));
+  }
+  function resealLocal(bundle) {
+    bundle.source.state_hash = hashWithout(bundle.source, "state_hash");
+    Object.keys(bundle.shards || {}).forEach(function (sid) {
+      bundle.shards[sid].state_hash = hashWithout(bundle.shards[sid], "state_hash");
+    });
+    bundle.bundle_hash = hashWithout(bundle, "bundle_hash");
+    return bundle;
+  }
+
+  function entryKey(e) { return String((e && (e.entry_id || e.content_hash)) || JSON.stringify(e)); }
+  function unionEntries(returned, local) {
+    var out = (returned || []).slice();
+    var seen = {};
+    out.forEach(function (e) { seen[entryKey(e)] = true; });
+    (local || []).forEach(function (e) {
+      var k = entryKey(e);
+      if (!seen[k]) { seen[k] = true; out.push(cloneJson(e)); }
+    });
+    return out;
+  }
+  function sameEntries(a, b) {
+    a = a || []; b = b || [];
+    if (a.length !== b.length) return false;
+    for (var i = 0; i < a.length; i++) if (entryKey(a[i]) !== entryKey(b[i])) return false;
+    return true;
+  }
+
+  // Merge the server's (possibly filtered) view into the locally saved bundle.
+  // Structure, statuses and receipts come from the server view; entries the
+  // view omits because of visibility are kept from the local bundle.
+  function preserveLocalBundle(local, returned) {
+    if (!local || !local.source || !returned || !returned.source) return returned;
+    var next = cloneJson(returned);
+    var changed = false;
+    var localShards = local.shards || {};
+    next.shards = next.shards || {};
+
+    var src = unionEntries(next.source.entries, local.source.entries);
+    // A shard that was active locally and is merged in the returned view had
+    // its local entries folded into the source; keep the ones the view omits.
+    Object.keys(localShards).forEach(function (sid) {
+      var was = localShards[sid];
+      var now = next.shards[sid];
+      if (was && now && was.status === "active" && now.status === "merged") {
+        src = unionEntries(src, was.local_entries);
+      }
+    });
+    if (!sameEntries(src, next.source.entries)) changed = true;
+    next.source.entries = src;
+
+    Object.keys(localShards).forEach(function (sid) {
+      var was = localShards[sid];
+      if (!next.shards[sid]) { next.shards[sid] = cloneJson(was); changed = true; return; }
+      var cur = next.shards[sid];
+      var inh = unionEntries(cur.inherited_entries, was.inherited_entries);
+      var loc = unionEntries(cur.local_entries, was.local_entries);
+      if (!sameEntries(inh, cur.inherited_entries) || !sameEntries(loc, cur.local_entries)) changed = true;
+      cur.inherited_entries = inh;
+      cur.local_entries = loc;
+    });
+
+    // A newly split shard inherits a copy of its parent's entries.
+    Object.keys(next.shards).forEach(function (sid) {
+      if (localShards[sid]) return;
+      var shard = next.shards[sid];
+      var parent = [];
+      if (shard.parent_id === "hydra-source" || !shard.parent_id) parent = local.source.entries || [];
+      else if (localShards[shard.parent_id]) {
+        var p = localShards[shard.parent_id];
+        parent = (p.inherited_entries || []).concat(p.local_entries || []);
+      }
+      var inh2 = unionEntries(shard.inherited_entries, parent);
+      if (!sameEntries(inh2, shard.inherited_entries)) changed = true;
+      shard.inherited_entries = inh2;
+    });
+
+    if (!changed) return returned;
+    return resealLocal(next);
+  }
+
+  function backupPreviousBundle(previous) {
+    if (!previous || !previous.source) return true;
+    var last = memoryBackups[memoryBackups.length - 1];
+    if (last && last.bundle && last.bundle.bundle_hash === previous.bundle_hash) return true;
+    memoryBackups.push({ saved_at: new Date().toISOString(), bundle: cloneJson(previous) });
+    try { sessionStorage.setItem(BACKUP_KEY, JSON.stringify(memoryBackups)); } catch (e) {}
+    updateBackupNote();
+    return true;
+  }
+
+  function updateBackupNote() {
+    var note = document.getElementById("memoryBackupNote");
+    if (!note) return;
+    var n = memoryBackups.length;
+    note.textContent = n
+      ? "Previous memory is backed up in this browser tab (" + n + " saved cop" + (n === 1 ? "y" : "ies") +
+        "). To restore it, press \u201cRestore previous memory\u201d. \u201cDownload memory backup\u201d saves a file you can keep."
+      : "Before split or merge changes your saved memory, the previous memory is backed up in this browser tab. " +
+        "To restore it, press “Restore previous memory”, or use “Download memory backup” to keep a file.";
+  }
+
   function saveBundle(b) {
     if (!b) return;
-    mindBundle = b;
-    try { sessionStorage.setItem(STORAGE_KEY, JSON.stringify(b)); } catch (e) {}
+    var previous = mindBundle;
+    var next = b;
+    try {
+      next = preserveLocalBundle(previous, b);
+    } catch (e) {
+      // If the local bundle cannot be merged safely, keep it rather than
+      // replacing it with a view that may omit the owner's entries.
+      next = previous && previous.source ? previous : b;
+    }
+    if (previous && previous.source && previous.bundle_hash !== next.bundle_hash) {
+      backupPreviousBundle(previous);
+    }
+    mindBundle = next;
+    try { sessionStorage.setItem(STORAGE_KEY, JSON.stringify(next)); } catch (e) {}
+  }
+
+  function restorePreviousMemory() {
+    if (!memoryBackups.length) {
+      monolithLogEl.textContent = "No previous memory backup is saved in this browser tab yet.";
+      return;
+    }
+    var copy = memoryBackups[memoryBackups.length - 1];
+    if (mindBundle && mindBundle.source) backupPreviousBundle(mindBundle);
+    mindBundle = cloneJson(copy.bundle);
+    try { sessionStorage.setItem(STORAGE_KEY, JSON.stringify(mindBundle)); } catch (e) {}
+    renderMonolith(mindBundle);
+    monolithLogEl.textContent = "Previous memory restored from the backup saved at " + copy.saved_at + ".";
+  }
+
+  function downloadMemoryBackup() {
+    var payload = { active_bundle: mindBundle, backups: memoryBackups, exported_at: new Date().toISOString() };
+    try {
+      var blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });
+      var a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = "hydra-memory-backup.json";
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      setTimeout(function () { URL.revokeObjectURL(a.href); }, 1000);
+    } catch (e) {
+      monolithLogEl.textContent = "Download failed: " + e;
+    }
   }
 
   function loadVideo(idx, autoplay) {
@@ -528,11 +750,17 @@
       .then(function (d) {
         if (d && d.mind_bundle) {
           saveBundle(d.mind_bundle);
-          renderMonolith(d.mind_bundle);
+          renderMonolith(mindBundle);
         }
       })
       .catch(function () {});
   }
+
+  var restoreBackupBtn = document.getElementById("restoreBackupBtn");
+  var downloadBackupBtn = document.getElementById("downloadBackupBtn");
+  if (restoreBackupBtn) restoreBackupBtn.addEventListener("click", restorePreviousMemory);
+  if (downloadBackupBtn) downloadBackupBtn.addEventListener("click", downloadMemoryBackup);
+  updateBackupNote();
 
   splitBtn.addEventListener("click", function () {
     splitBtn.disabled = true;
@@ -552,7 +780,7 @@
         if (x.ok && x.d.mind_bundle) {
           saveBundle(x.d.mind_bundle);
           activeMindEl.value = x.d.shard.shard_id;
-          renderMonolith(x.d.mind_bundle);
+          renderMonolith(mindBundle);
           activeMindEl.value = x.d.shard.shard_id;
           updateTargetLabel();
           shardLabelEl.value = "";
@@ -584,7 +812,7 @@
         if (x.ok && x.d.mind_bundle) {
           saveBundle(x.d.mind_bundle);
           activeMindEl.value = "hydra-source";
-          renderMonolith(x.d.mind_bundle);
+          renderMonolith(mindBundle);
           var mr = x.d.merge_receipt;
           monolithLogEl.textContent =
             "MERGE COMPLETE — Rejoined into One Mind Source (hydra-source)\n" +
@@ -624,7 +852,7 @@
         if (x.ok && x.d.proposal) {
           if (x.d.mind_bundle) {
             saveBundle(x.d.mind_bundle);
-            renderMonolith(x.d.mind_bundle);
+            renderMonolith(mindBundle);
           }
           var sm = x.d.shared_memory || {};
           var meta =
@@ -874,7 +1102,7 @@
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ mind_bundle: mindBundle || undefined, shared_memory: sharedMemoryAccess(), limit: 10 })
     }).then(function (r) { return r.json(); }).then(function (d) {
-      if (d.mind_bundle) { saveBundle(d.mind_bundle); renderMonolith(d.mind_bundle); }
+      if (d.mind_bundle) { saveBundle(d.mind_bundle); renderMonolith(mindBundle); }
       if (!d.live_feed) { feedBox.textContent = "Live feed switch OFF — Hydra feeds nothing."; return; }
       if (!d.entries || !d.entries.length) { feedBox.textContent = "Live feed ON (" + d.role + "/" + d.unit_id + "). No permitted entries yet — ask Hydra, then check again."; return; }
       feedBox.textContent = "LIVE FEED ON · " + d.role + "/" + d.unit_id + " · " + d.count + " permitted entries\n\n" +
